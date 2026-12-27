@@ -219,6 +219,7 @@ const chapter=[
    120,
    121,
    122,
+   146,
    123,
    124,
    27,
@@ -233,6 +234,7 @@ const chapter=[
    143,
    129,
    130,
+   147,
    131,
    132,
    133,
@@ -488,23 +490,28 @@ const features={
    118,
    119,
    120
-  ]
+  ],
+  "exploded": 120
  },
  "26": {
   "en": "Print Workshop",
   "copy": "工坊的拱顶下排着印台，印好的作品挂到廊下，隔着弄堂正对剧场。",
   "plates": [
    121,
-   122
-  ]
+   122,
+   146
+  ],
+  "exploded": 146
  },
  "27": {
   "en": "Lane Theatre",
   "copy": "剧场的坐阶面向对街的版画工坊。观众在台阶上等开场，弄堂中间仍能通行。",
   "plates": [
    123,
-   124
-  ]
+   124,
+   146
+  ],
+  "exploded": 146
  },
  "28": {
   "en": "The Reading Bridge and Two Squares",
@@ -514,7 +521,8 @@ const features={
    28,
    142
   ],
-  "extra": "walk"
+  "extra": "walk",
+  "exploded": 142
  },
  "29": {
   "en": "Chess Pavilion and Square",
@@ -524,7 +532,8 @@ const features={
    126,
    127,
    128
-  ]
+  ],
+  "exploded": 128
  },
  "30": {
   "en": "Reading Gallery and Skatepark",
@@ -534,23 +543,28 @@ const features={
    144,
    143
   ],
-  "extra": "skate"
+  "extra": "skate",
+  "exploded": 143
  },
  "31": {
   "en": "Lane 749 Bakery",
   "copy": "面包房的取货窗开向弄口转角，屋顶天窗把光线引入挑空的工场。",
   "plates": [
    129,
-   130
-  ]
+   130,
+   147
+  ],
+  "exploded": 147
  },
  "32": {
   "en": "Lane 749 Residency",
   "copy": "公寓与面包房隔弄相望，首层书厅向街道开放，屋顶留出种植池。",
   "plates": [
    131,
-   132
-  ]
+   132,
+   147
+  ],
+  "exploded": 147
  },
  "33": {
   "en": "Xinhai Housing",
@@ -561,7 +575,8 @@ const features={
    134,
    136,
    137
-  ]
+  ],
+  "exploded": 137
  }
 };
 const movie=[

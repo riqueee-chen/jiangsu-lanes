@@ -930,3 +930,59 @@ dialog[open]{animation:glassIn .22s ease-out}
  #frame .toc{gap:.38dvh}
  #frame .toc>button{padding-block:0}
 }
+
+
+/* The larger right-hand drawing stays fixed while the plans or elevations change. */
+#frame .axon-sheet{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);
+ grid-template-rows:auto minmax(0,1.83fr) minmax(0,1fr);
+ grid-template-areas:"heading axon" "plan axon" "cut axon";
+ gap:clamp(8px,1.62dvh,27px) clamp(18px,3.26vw,94px);
+}
+#frame .axon-sheet .heading{grid-area:heading}
+.axon-sheet .exploded{grid-area:axon}
+.axon-sheet .ortho-plan{grid-area:plan}
+.axon-sheet .ortho-cut{grid-area:cut}
+.axon-sheet .plate{gap:clamp(3px,.7dvh,12px)}
+.axon-sheet figcaption{flex:none;font-size:var(--label)}
+.axon-sheet .ortho-tabs{display:flex;gap:1.22em;align-items:flex-end}
+.axon-sheet .ortho-tabs button{font-size:inherit;line-height:inherit;white-space:nowrap;color:var(--sub);padding:.5em 0 0}
+.axon-sheet .ortho-tabs button[aria-pressed=true]{color:var(--tone);font-weight:500}
+.axon-sheet .ortho-tabs button[aria-pressed=true]:before{content:'';width:.42em;height:.42em;background:currentColor;border-radius:50%;margin-right:.48em}
+.axon-sheet .ortho-tabs button:hover{color:var(--tone)}
+#frame :is(.node-26,.node-27).axon-sheet{grid-template-rows:auto minmax(0,1.04fr) minmax(0,1fr)}
+#frame :is(.node-31,.node-32).axon-sheet{grid-template-rows:auto minmax(0,1.55fr) minmax(0,1fr)}
+@media(min-aspect-ratio:1001/1000) and (max-aspect-ratio:3/2){
+ #frame .axon-sheet{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:2.5vw}
+ .axon-sheet .ortho-tabs{gap:.82em}
+}
+@media(max-aspect-ratio:1/1){
+ #frame .detail-layout.axon-sheet,#frame .detail-layout.axon-sheet:is(.node-26,.node-27,.node-31,.node-32){
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:auto minmax(0,1.7fr) minmax(0,1fr);
+  grid-template-areas:"heading heading" "axon axon" "plan cut";
+  gap:clamp(8px,1.5dvh,20px) clamp(14px,4.15vw,36px);
+ }
+ #frame .axon-sheet .heading .district-inset{grid-row:1}
+ .axon-sheet figcaption{font-size:clamp(10px,3.08vw,18px)}
+ .axon-sheet .measure{font-size:clamp(9px,2.5vw,16px)}
+ .axon-sheet .plate:not(.exploded) figcaption{display:grid;grid-template-rows:auto auto;gap:.5em;min-width:0}
+ .axon-sheet .plate:not(.exploded) .measure{justify-content:start}
+ .axon-sheet .ortho-tabs{gap:.85em}
+ .axon-sheet .ortho-tabs button{padding:0}
+}
+@media(max-aspect-ratio:1/1) and (min-aspect-ratio:2/3){
+ #frame .detail-layout.axon-sheet,#frame .detail-layout.axon-sheet:is(.node-26,.node-27,.node-31,.node-32){
+  grid-template-rows:auto minmax(0,1.93fr) minmax(0,1fr);row-gap:1.18dvh;
+ }
+ .axon-sheet figcaption{font-size:clamp(10px,2vw,17px)}
+ .axon-sheet .measure{font-size:clamp(9px,1.8vw,15px)}
+}
+
+.axon-sheet .exploded .drawing{container-type:inline-size}
+.axon-level{
+ position:absolute;right:0;width:16.45%;min-height:2.44cqw;display:flex;justify-content:flex-end;align-items:end;
+ line-height:1.22;font-size:min(2.06cqw,16.13cqw/var(--chars));color:#363b36;white-space:nowrap;
+ background:#fff;pointer-events:none;padding:0 .14cqw .35cqw 0;
+}
+.axon-sheet .ortho-tabs button[aria-pressed=true]:before{display:inline-block;flex-shrink:0;vertical-align:.14em}

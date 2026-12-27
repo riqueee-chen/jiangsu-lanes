@@ -1030,7 +1030,8 @@ const SEQUENCE = [
   "title": "版画工坊　设计图纸",
   "plates": [
    "d121",
-   "d122"
+   "d122",
+   "d146"
   ],
   "photos": [],
   "lane": "youyi",
@@ -1054,7 +1055,8 @@ const SEQUENCE = [
   "title": "弄堂剧场　设计图纸",
   "plates": [
    "d123",
-   "d124"
+   "d124",
+   "d146"
   ],
   "photos": [],
   "lane": "youyi",
@@ -1156,7 +1158,8 @@ const SEQUENCE = [
   "title": "749面包房　设计图纸",
   "plates": [
    "d129",
-   "d130"
+   "d130",
+   "d147"
   ],
   "photos": [],
   "lane": "youyi",
@@ -1180,7 +1183,8 @@ const SEQUENCE = [
   "title": "749驻留公寓　设计图纸",
   "plates": [
    "d131",
-   "d132"
+   "d132",
+   "d147"
   ],
   "photos": [],
   "lane": "youyi",

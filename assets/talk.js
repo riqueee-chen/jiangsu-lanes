@@ -57,6 +57,7 @@ function plate(id,label,extra=''){
  return `<figure class="plate ${extra}" data-picture="${id}">
   <div class="well"><div class="drawing">
     <button class="zoomTarget drawButton" data-plate="${id}" aria-label="放大${q.t}"><img class="drawing-img" draggable="false" src="drawings/${id}.webp" width="${q.w}" height="${q.h}" alt="${q.t}">${icon('lens')}</button>
+    ${extra==='exploded'?q.levels.map(([y,text])=>`<span class="axon-level" style="bottom:${100-y}%;--chars:${text.length}">${text}</span>`).join(''):''}
     ${primary?'<div id="master-pins">'+markers()+'</div>':street?q.pins.map(p=>pinButton(p,q)).join(''):''}
   </div></div>
   <figcaption><span>${label===undefined?q.t:label}</span>${q.m?'<div data-ruler="'+id+'"></div>':''}</figcaption>
@@ -307,7 +308,56 @@ function tabLabel(key,id){
  if(/局部/.test(t))return '局部平面';
  return t;
 }
+// One full-height axon, with independent plan and section controls.
+// A shared board keeps both sides of the lane in the axon at either stop.
+const orthoChoices=new Map();
+function orthoKeys(s){
+ const axon=plateKey(features[s.node].exploded);
+ const plan=s.plates.filter(k=>k===s.plates[0]||plates[k].role==='plan');
+ return {plan,cut:s.plates.filter(k=>!plan.includes(k)&&k!==axon),axon};
+}
+function orthographic(s,part,keys){
+ const active=orthoChoices.get(s.p)?.[part]||keys[0];
+ const name=k=>briefLabel(k,s.node).replace('二层标准层平面','二层平面');
+ const caption=keys.length===1?name(active):
+  `<span class="ortho-tabs" role="group" aria-label="${part==='plan'?'平面':'剖面与立面'}">${keys.map(k=>`<button type="button" aria-pressed="${k===active}" data-ortho="${part}" data-choice="${k}">${name(k)}</button>`).join('')}</span>`;
+ return plate(active,caption,'ortho-'+part);
+}
+function chooseOrtho(part,key){
+ const s=deck[page-1],fig=$('.ortho-'+part,root);
+ if(!fig||fig.dataset.picture===key)return;
+ const keys=orthoKeys(s)[part];
+ if(!keys?.includes(key))return;
+ const refocus=fig.contains(document.activeElement);
+ orthoChoices.set(page,{...orthoChoices.get(page),[part]:key});
+ fitter.unobserve($('.well',fig));
+ fig.outerHTML=orthographic(s,part,keys);
+ fitter.observe($('.ortho-'+part+' .well',root));
+ fitDrawings();
+ if(refocus)$('[data-choice="'+key+'"]',root)?.focus({preventScroll:true});
+}
+function cycleOrtho(s,step){
+ const {plan,cut}=orthoKeys(s);
+ // Alternate only one view per step, even on the housing sheet with two plans.
+ const states=plan.flatMap((v,j)=>(j%2?cut.slice().reverse():cut).map(w=>[v,w]));
+ if(states.length<2)return;
+ const i=states.findIndex(([a,b])=>a===$('.ortho-plan',root).dataset.picture&&b===$('.ortho-cut',root).dataset.picture);
+ const [a,b]=states[(i+step+states.length)%states.length];
+ chooseOrtho('plan',a);chooseOrtho('cut',b);
+}
+function explodedSheet(s){
+ const id=s.node,{plan,cut,axon}=orthoKeys(s);
+ const shared=plates[axon].shared;
+ const caption=(shared?shared.join(' · ')+'　':'')+'爆炸斜轴测';
+ return `<div class="page-stack detail-layout tech node-${id} axon-sheet">
+  <div class="heading"><h2><b>${mark(id)}</b>${nodeById[id].t}</h2>${districtInset(id)}</div>
+  ${orthographic(s,'plan',plan)}
+  ${orthographic(s,'cut',cut)}
+  ${plate(axon,caption,'exploded')}
+ </div>`;
+}
 function detail(s,c){
+ if(features[s.node].exploded)return explodedSheet(s);
  const id=s.node, name=nodeById[id].t;
  const controls=s.plates.length>2?`<div class="switch view-tabs" aria-label="右图">${s.plates.slice(1).map((k,i)=>`<button data-drawing="${k}" aria-pressed="${!i}">${tabLabel(k,id)}</button>`).join('')}</div>`:'';
  const pair=s.plates.slice(0,2).map(k=>plate(k,briefLabel(k,id)));
@@ -389,7 +439,8 @@ function updateWhere(){
  if(!el.hidden)$('span',el).textContent='返回 '+two(back[back.length-1]);
  document.body.classList.toggle('has-back',!!back.length);
  const slide=deck[page-1];
- const cue=page===1?'← →　翻页　　 O　总览　　 F　全屏':slide.kind==='chapter'?'← →　逐页　　 ↑ ↓　跳过图纸页':slide.kind==='master'?'M　总平　　 B　返回':slide.kind==='route'?'Z　放大原图　　 B　返回':slide.node?(slide.kind==='detail'&&slide.plates.length>2?'L　区位　　 [ ]　换图　　 Z　放大':slide.node==='05'?'L　区位　　 ↑ ↓　切换节点　　 Z　放大':'L　区位　　 T　图纸与人视　　 Z　放大'):'';
+ const mainAxon=slide.kind==='detail'&&features[slide.node].exploded;
+ const cue=mainAxon?('L　区位　　 '+(slide.plates.length>3?'[ ]　换图':'T　人视')+'　　 Z　放大爆炸图'):page===1?'← →　翻页　　 O　总览　　 F　全屏':slide.kind==='chapter'?'← →　逐页　　 ↑ ↓　跳过图纸页':slide.kind==='master'?'M　总平　　 B　返回':slide.kind==='route'?'Z　放大原图　　 B　返回':slide.node?(slide.kind==='detail'&&slide.plates.length>2?'L　区位　　 [ ]　换图　　 Z　放大':slide.node==='05'?'L　区位　　 ↑ ↓　切换节点　　 Z　放大':'L　区位　　 T　图纸与人视　　 Z　放大'):'';
  $('#focus-tools').innerHTML=cue?`<span class="key-tip">${cue}</span>`:'';
 }
 function overviewLink(){
@@ -644,6 +695,7 @@ function actionClick(e){
  if(a.go){draw(a.go,{jump:true});return}
  if(a.select||a.indexgoto){draw(a.select||a.indexgoto,{fromIndex:true});return}
  if(a.pin&&!loupe.open){selectPin(a.pin);return}
+ if(a.ortho){chooseOrtho(a.ortho,a.choice);return}
  if(a.drawing){pickDrawing(a.drawing);return}
  if(a.key){selectPin(a.key);return}
  if(a.maplane){selectPin(chapter[+a.maplane].featured[0]);return}
@@ -706,6 +758,7 @@ function onKey(e){
    if(id)draw(page===entryFor(id)?detailFor(id):entryFor(id));
  }
  if((k==='['||k===']')&&deck[page-1].kind==='detail'){
+   if(features[deck[page-1].node].exploded){cycleOrtho(deck[page-1],k==='['?-1:1);return}
    const buttons=$$('.view-tabs button',root);
    if(buttons.length){
      const i=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
@@ -714,7 +767,7 @@ function onKey(e){
  }
  if(k==='v'){if(page===1)toggleCover();else if($('#clip'))toggleFilm()}
  if(['+','=','z'].includes(k)){const active=$('.view-tabs button[aria-pressed="true"]',root);
-  const b=active&&!active.matches(':first-child')?$('.pair .plate:last-child [data-plate]',root):$('[data-plate],[data-photo]',root);
+  const b=$('.exploded [data-plate]',root)||(active&&!active.matches(':first-child')?$('.pair .plate:last-child [data-plate]',root):$('[data-plate],[data-photo]',root));
   if(b)b.click()}
 }
 document.addEventListener('keydown',onKey);

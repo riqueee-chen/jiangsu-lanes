@@ -213,7 +213,7 @@ function nodePart(id){
       <span lang="en">${f.en}</span>
       <p>${f.copy}</p>
       <a class="node-talk" href="index.html#node-${id}">汇报第 ${n.p} 页 ↗</a>
-      <div class="node-tools">${f.plates.map(i=>plateButton(i,plates[plateKey(i)].t.replace(n.t,'').trim()||'平面')).join('')}
+      <div class="node-tools">${f.plates.map(i=>plateButton(i,i===f.exploded?'爆炸斜轴测':plates[plateKey(i)].t.replace(n.t,'').trim()||'平面')).join('')}
       ${f.extra?`<button class="plain text-btn" data-photo="${f.extra}">${icon('lens')}${photoName(f.extra)}</button>`:''}
       ${hasFilm(id)?`<a class="plain text-btn" href="#film-${id}">${icon('play')}空间短片</a>`:''}</div>
    </div>
