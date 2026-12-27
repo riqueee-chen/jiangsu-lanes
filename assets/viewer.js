@@ -6,6 +6,14 @@
  let current='',order=[],baseX=1,baseY=1,zoom=1,tx=0,ty=0,start=null,maxZoom=8,moved=false,pointerAt=0,lastTouch=0,invoker=null,token=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const stepSize=1.42;
+ const defaultHint=$('.gesture-hint',dlg).textContent;
+ const locationBar=$('.district-actions',dlg),snap=$('[data-action="focus-site"]',locationBar);
+ function centerOnSite(){
+   const a=districtPlan.items[districtId(current)];if(!a)return;
+   if(zoom>1.001){fit(true);return}
+   zoom=Math.min(6,maxZoom);
+   tx=(.5-a.x/districtPlan.w)*baseX*zoom;ty=(.5-a.y/districtPlan.h)*baseY*zoom;put();
+ }
  function put(){
    const width=baseX*zoom,height=baseY*zoom;
    const maxX=Math.max(0,(width-canvas.clientWidth)/2),maxY=Math.max(0,(height-canvas.clientHeight)/2);
@@ -13,6 +21,10 @@
    art.style.transform=`translate3d(${tx}px,${ty}px,0) translate(-50%,-50%) scale(${zoom})`;
    pinLayer.style.setProperty('--reverse',Math.min(1,28/Math.min(28,baseX*.0335)/zoom));
    canvas.classList.toggle('draggable',zoom>1.001);
+   if(districtId(current)){
+     snap.textContent=zoom>1.001?'完整街区':'定位细部';
+     art.style.setProperty('--red-keyline',Math.min(2.1,Math.max(0,(3.5-zoom)*.75))+'px');
+   }
    $('.zoom-value').textContent=Math.round(zoom*100)+'%';
    $('[data-action="in"]').disabled=zoom>=maxZoom-.001;
    $('[data-action="out"]').disabled=zoom<1.001;
@@ -21,7 +33,7 @@
  }
  function fit(reset=true){
    if(!dlg.open)return;
-   const plate=plates[current],pair=photos[current]||[1750,1307];
+   const plate=plates[current],pair=districtId(current)?[districtPlan.w,districtPlan.h]:photos[current]||[1750,1307];
    const width=plate?.w||pair[0],height=plate?.h||pair[1];
    const margin=innerWidth<650?4:18;
    const scale=Math.min((canvas.clientWidth-margin*2)/width,(canvas.clientHeight-margin*2)/height);
@@ -42,8 +54,17 @@
    pointers.clear();start=null;canvas.classList.remove('moving');
    current=id;const serial=++token;
    const p=plates[id];const isMap=id==='d06';
-   $('#viewer-name').textContent=p?.t||photoName(id);
-   $('#viewer-index').textContent=p?'图纸 '+sheetNumber(id):nodeById[id]?mark(id):'';
+   const key=districtId(id),a=nodeById[key];
+   dlg.classList.toggle('reading-district',!!key);
+   locationBar.hidden=!key;
+   $('.gesture-hint',dlg).textContent=key?'← →　切换节点　　 L　返回':defaultHint;
+   $$('.district-ink',art).forEach(el=>el.remove());
+   if(key){
+     art.insertAdjacentHTML('beforeend',districtInk(key));
+     $('#district-jump').innerHTML=talk?`<button data-go="${a.p}">查看节点 ↗</button>`:`<a href="#node-${key}">查看节点 ↗</a>`;
+   }
+   $('#viewer-name').textContent=key?chapter[a.l].lane+'　'+a.t:p?.t||photoName(id);
+   $('#viewer-index').textContent=key?mark(key):p?'图纸 '+sheetNumber(id):nodeById[id]?mark(id):'';
    $('#viewer-index').hidden=!$('#viewer-index').textContent;
    $('#viewer-order').textContent=two(order.indexOf(id)+1)+' / '+two(order.length);
    $$('.pager button').forEach(b=>b.disabled=order.length<2);
@@ -60,11 +81,11 @@
      m.setAttribute('aria-hidden','true');m.style.left=a.px*100+'%';m.style.top=a.py*100+'%';m.textContent=mark(a.i);art.appendChild(m);
    }
    if(isMap)selectPin(selected);
-   image.alt=$('#viewer-name').textContent;
+   image.alt=$('#viewer-name').textContent+(key?'，江苏路街道图底。深红为'+districtPlan.items[key].kind:'');
    status.textContent='';status.hidden=false;
    art.style.visibility='hidden';
    if(p)$('#viewer-ruler').innerHTML='';
-   const payload=p?'drawings/'+id+'.webp':fileImage(id);
+   const payload=key?districtFile:p?plateSrc(id):fileImage(id);
    const timer=setTimeout(()=>{if(serial===token&&!image.complete)status.textContent='正在载入原图…'},350);
    const done=()=>{
      if(serial!==token)return;
@@ -84,6 +105,7 @@
  }
  function moveBy(step){if(order.length<2)return;show(order[(order.indexOf(current)+step+order.length)%order.length]);}
  function action(name){
+   if(name==='focus-site')centerOnSite();
    if(name==='close')dlg.close();
    if(name==='in')zoomAt(zoom*stepSize);
    if(name==='out')zoomAt(zoom/stepSize);
@@ -93,6 +115,8 @@
  }
  document.addEventListener('click',e=>{
    if(e.defaultPrevented)return;
+   const loc=e.target.closest('[data-district]');
+   if(loc){open(districtKey(loc.dataset.district),nodes.map(a=>districtKey(a.i)),loc);return}
    const p=e.target.closest('[data-plate]'),ph=e.target.closest('[data-photo]');
    if(p){
      const key=p.dataset.plate;
@@ -118,12 +142,12 @@
    if(e.altKey||e.metaKey||e.ctrlKey)return;
    const k=e.key;
    // Safari reserves Escape for leaving fullscreen. Z closes just the drawing.
-   if(k.toLowerCase()==='z'){
+   if(k.toLowerCase()==='z'||(districtId(current)&&k.toLowerCase()==='l')){
     e.preventDefault();e.stopPropagation();
     if(!e.repeat)dlg.close();
     return;
    }
-   if(talk&&zoom>1.001&&(k==='ArrowLeft'||k==='ArrowRight')){e.preventDefault();tx+=k==='ArrowLeft'?90:-90;put();return}
+   if(talk&&!districtId(current)&&zoom>1.001&&(k==='ArrowLeft'||k==='ArrowRight')){e.preventDefault();tx+=k==='ArrowLeft'?90:-90;put();return}
    const name={'+':'in','=':'in','-':'out','0':'fit','ArrowLeft':'prev','ArrowRight':'next'}[k];
    if(name){e.preventDefault();if(e.shiftKey&&k.startsWith('Arrow')){tx+=k==='ArrowLeft'?85:-85;put()}else action(name)}
    if(k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();ty+=k==='ArrowUp'?85:-85;put();}

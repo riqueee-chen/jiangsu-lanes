@@ -11,7 +11,7 @@ function plateButton(id,label){
 function panel(id,caption=true){
  const c=plateKey(id),q=plates[c];
  return `<figure class="drawing-plate">
-   <button class="plate-image" data-plate="${c}" aria-label="放大${q.t}"><img loading="lazy" decoding="async" src="drawings/${c}.webp" width="${q.w}" height="${q.h}" alt="${q.t}"><i>${icon('expand')}</i></button>
+   <button class="plate-image" data-plate="${c}" aria-label="放大${q.t}"><img loading="lazy" decoding="async" src="${plateSrc(c)}" width="${q.w}" height="${q.h}" alt="${q.t}"><i>${icon('expand')}</i></button>
    <figcaption>${caption?`<span>${q.t}</span>`:''}<div data-ruler="${c}"></div></figcaption>
   </figure>`;
 }
@@ -186,7 +186,7 @@ const originalContexts=[
  {title:'沿街节点',ids:[4,5],caption:'市三女中的门房设借阅窗和展示窗。愚园路街角的花池顺着路缘转弯，行人可从花池之间走向路口。'},
  {title:'四巷横剖面',ids:[30,31,32,33],caption:'在同一比例下比较四处街道。图中尺寸为剖切处两侧建筑首层外墙的间距。'}
 ];
-const contexts=SEQUENCE.filter(s=>['location','people','before-after','study','context','compare'].includes(s.kind)).map(s=>{
+const contexts=SEQUENCE.filter(s=>['location','people','before-after','route','study','context','compare'].includes(s.kind)).map(s=>{
  const old=originalContexts[['location','before-after','context','compare'].indexOf(s.kind)];
  if(old)return {...old,page:s.p};
  const caption=s.kind==='people'?s.notes.slice(1).join(''):s.copy;
@@ -195,6 +195,7 @@ const contexts=SEQUENCE.filter(s=>['location','people','before-after','study','c
 $('#context-nav').innerHTML=contexts.map((d,j)=>`<button data-context="${j}">${d.title}</button>`).join('');
 function contextTab(i){
  planTab=i;const q=contexts[i];
+ $('#context').classList.toggle('show-route',q.ids.includes(145));
  $$('#context-nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
  $('#context').innerHTML=`<p>${q.caption}</p><div class="group-views" data-cols="${q.ids.length}">${q.ids.map(v=>panel(v)).join('')}</div>`;
  drawRulers();
@@ -207,6 +208,7 @@ function nodePart(id){
  return `<article id="node-${id}" class="node">
    <div class="node-img${photos[id]?'':' node-drawing'}">${photos[id]?photoButton(id):panel(f.plates[1])}</div>
    <div class="node-info">
+      ${districtInset(id,true)}
       <h4><span class="ink-num">${mark(id)}</span>${n.t}</h4>
       <span lang="en">${f.en}</span>
       <p>${f.copy}</p>
@@ -313,7 +315,9 @@ function route(fromClick=false){
  const dest=location.hash.slice(1)||'home';
  let target=dest;
  const i=chapter.findIndex(c=>[c.slug,c.slug+'-plan',c.slug+'-axo',c.slug+'-cut'].includes(dest));
- if(dest==='context'){
+ if(dest==='route'){
+   contextTab(contexts.findIndex(q=>q.title==='技术路线'));target='context-nav';
+ }else if(dest==='context'){
    contextTab(Math.max(0,contexts.findIndex(q=>q.page===fromTalk)));target='context-nav';
  }else if(i>=0){
    showLane(i);
@@ -366,6 +370,6 @@ scrollSpy();
 
 
 if(Number.isInteger(fromTalk)&&fromTalk>=1&&fromTalk<=SEQUENCE.length){
- const jump=document.querySelector('#talk-open');jump.href='index.html#p-'+two(fromTalk);
+ const jump=document.querySelector('#talk-open');jump.href='index.html#slide-'+two(fromTalk);
  jump.textContent='返回汇报';
 }

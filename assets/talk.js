@@ -34,11 +34,13 @@ const routePage=hash=>{
  const key=/^(node|detail)-([0-9]{2}|YK|GS)$/i.exec(id);
  if(key&&nodeById[key[2].toUpperCase()])return key[1].toLowerCase()==='detail'?detailFor(key[2].toUpperCase()):entryFor(key[2].toUpperCase());
  if(/^film-(08|12)$/.test(id))return entryFor(id.slice(-2));
- const num=/^(?:p-?|slide-?)?(\d{1,2})$/.exec(id);
+ const old=/^p-(\d{2})$/.exec(id);
+ if(old&&+old[1]>=6)return Number(old[1])+1;
+ const num=/^(?:p-?|slide-?)?(\d{1,3})$/.exec(id);
  return num&&+num[1]>0&&+num[1]<=count?+num[1]:(Object.hasOwn(mainPage,id)?mainPage[id]:1);
 };
 function setURL(n){
- const frag='#p-'+two(n);
+ const frag=n===6?'#route':'#slide-'+two(n);
  if(location.hash===frag||(!location.hash&&n===1))return;
  try{history.replaceState(null,'',frag)}catch{location.hash=frag}
 }
@@ -135,11 +137,28 @@ function contents(){
     <h2>四条巷弄</h2>
     <div class="toc">
      <button data-go="3"><small>03</small><b>街区更新</b><span>小组设计</span>${icon('page-right')}</button>
+     <button data-go="6"><small>06</small><b>技术路线</b><span>更新策略</span>${icon('page-right')}</button>
      ${chapter.map((c,j)=>`<button data-lane="${j}" data-go="${begins[j]}"><small>${two(begins[j])}</small><b>${c.lane}</b><span>${c.author}　${c.featured.length} 处</span>${icon('page-right')}</button>`).join('')}
      <button data-go="${count-1}"><small>${two(count-1)}</small><b>街巷对照</b><span>横剖面</span>${icon('page-right')}</button>
     </div>
    </div>
  </div>`
+}
+function strategySlide(){
+ const p=plates.d145;
+ const compact=[['存貌','heritage'],['兴业','work'],['通巷','walk'],['安居','care']];
+ const buttons=compact.map(([label,id])=>goButton(mainPage[id],label+icon('page-open'))).join('');
+ return `<div class="route-layout">
+    <div class="route-paper" style="--ratio:${p.w/p.h}">
+      <button type="button" class="route-base" data-plate="d145" aria-label="放大技术路线原图"><img src="${plateSrc('d145')}" width="${p.w}" height="${p.h}" alt="技术路线。弄口偶遇创业者，院中仍是老街坊。存貌、兴业、通巷、安居，串联两街四巷。" draggable="false"></button>
+      <nav class="route-fields" aria-label="从技术路线跳转">${routeLinks()}</nav>
+    </div>
+    <div class="route-caption"><span>点击策略或街巷名称，查看对应设计。</span><button class="action" data-plate="d145">${icon('lens')} 放大原图</button></div>
+    <nav class="route-compact" aria-label="设计章节">
+     <div>${buttons}</div><div>${goButton(findPage(s=>s.kind==='context'),'江苏路')+goButton(findPage(s=>s.kind==='context'),'愚园路')+goButton(masterPage,'街区总平')}</div>
+     <div>${chapter.map((c,i)=>goButton(begins[i],c.lane)).join('')}</div>
+    </nav>
+ </div>`;
 }
 function locationSlide(){
  return `<div class="split location-layout">
@@ -270,7 +289,7 @@ function scene(s,c){
  const links=vid?`<button data-film="${vid.file}" class="action" aria-pressed="false">${icon('play')} 播放短片</button>`:alternate?`<button data-alt="${alternate}" class="action" aria-pressed="false">${icon('grid')} ${photoName(alternate)}</button>`:'';
  return `<div class="scene-page scene-${id}">
   <div class="hero">${openPhoto(id)}${vid?`<video id="clip" playsinline muted preload="none" hidden poster="films/${vid.file}.webp" src="films/${vid.file}.mp4" aria-label="${vid.label}"></video>`:''}</div>
-  <div class="caption"><h2><b>${mark(id)}</b>${nodeById[id].t}</h2><p>${f.copy}</p>
+  <div class="caption">${districtInset(id)}<h2><b>${mark(id)}</b>${nodeById[id].t}</h2><p>${f.copy}</p>
    <div class="scene-actions">${links}${goButton(s.p+1,'图纸 '+icon('page-right'),'action')}</div>
   </div></div>`;
 }
@@ -293,7 +312,7 @@ function detail(s,c){
  const controls=s.plates.length>2?`<div class="switch view-tabs" aria-label="右图">${s.plates.slice(1).map((k,i)=>`<button data-drawing="${k}" aria-pressed="${!i}">${tabLabel(k,id)}</button>`).join('')}</div>`:'';
  const pair=s.plates.slice(0,2).map(k=>plate(k,briefLabel(k,id)));
  return `<div class="page-stack detail-layout tech node-${id}">
-  ${head(`<b>${mark(id)}</b>${name}`,controls)}
+  <div class="heading"><h2><b>${mark(id)}</b>${name}</h2>${controls}${districtInset(id)}</div>
   <div class="duo pair">${pair.join('')}</div>
   ${s.copy?`<p class="desc">${s.copy}</p>`:''}
  </div>`;
@@ -346,6 +365,7 @@ function renderSlide(s,j,c){
   case 'contents':return contents();
   case 'location':return locationSlide();
   case 'people':return residents(s);
+  case 'route':return strategySlide();
   case 'study':return study(s);
   case 'before-after':return beforeAfter();
   case 'context':return context();
@@ -369,13 +389,14 @@ function updateWhere(){
  if(!el.hidden)$('span',el).textContent='返回 '+two(back[back.length-1]);
  document.body.classList.toggle('has-back',!!back.length);
  const slide=deck[page-1];
- const cue=page===1?'← →　翻页　　 O　总览　　 F　全屏':slide.kind==='chapter'?'← →　逐页　　 ↑ ↓　跳过图纸页':slide.kind==='master'?'M　总平　　 B　返回':slide.node?(slide.kind==='detail'&&slide.plates.length>2?'[ ]　切换图纸　　 Z　放大':slide.node==='05'?'↑ ↓　切换节点　　 Z　放大':'↑ ↓　切换节点　　 T　图纸与人视　　 Z　放大'):'';
+ const cue=page===1?'← →　翻页　　 O　总览　　 F　全屏':slide.kind==='chapter'?'← →　逐页　　 ↑ ↓　跳过图纸页':slide.kind==='master'?'M　总平　　 B　返回':slide.kind==='route'?'Z　放大原图　　 B　返回':slide.node?(slide.kind==='detail'&&slide.plates.length>2?'L　区位　　 [ ]　换图　　 Z　放大':slide.node==='05'?'L　区位　　 ↑ ↓　切换节点　　 Z　放大':'L　区位　　 T　图纸与人视　　 Z　放大'):'';
  $('#focus-tools').innerHTML=cue?`<span class="key-tip">${cue}</span>`:'';
 }
 function overviewLink(){
  const s=deck[page-1];
  let hash=s.node?'node-'+s.node:s.lane?s.lane:page===masterPage?'plan':page===count?'sheets':page===1?'home':'context';
  if(page===2)hash='lanes';
+ if(s.kind==='route')hash='route';
  if(s.kind==='cut')hash=s.lane+'-cut';
  if(s.kind==='street')hash=s.lane+(s.mode==='plan'?'-plan':'-axo');
  return 'explore.html?from='+two(page)+'#'+hash;
@@ -456,7 +477,7 @@ function draw(n,{jump=false,fromIndex=false,replace=false}={}){
    back=[...back.slice(-4),page];
  }else if(page&&jump&&page!==2&&page!==1&&!fromIndex){
    if(back.at(-1)===n)back.pop();
-   else if(Math.abs(n-page)>1||page===masterPage)back=[...back.slice(-4),page];
+   else if(Math.abs(n-page)>1||page===masterPage||deck[page-1].kind==='route')back=[...back.slice(-4),page];
  }else if(fromIndex||n===1||n===2)back=[];
  if(!jump&&n===back.at(-1))back.pop();
  fitter.disconnect();
@@ -500,7 +521,8 @@ function draw(n,{jump=false,fromIndex=false,replace=false}={}){
  const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,180));
  idle(()=>{if(page!==n||navigator.connection?.saveData)return;
    const next=deck[n];if(!next)return;
-   const urls=[...next.plates.slice(0,next.kind==='detail'?2:5).map(x=>'drawings/'+x+'.webp'),...next.photos.slice(0,1).map(x=>fileImage(x))];
+   const urls=[...next.plates.slice(0,next.kind==='detail'?2:5).map(plateSrc),...next.photos.slice(0,1).map(x=>fileImage(x))];
+   if(next.node&&!s.node)urls.push(districtFile);
    if(next.kind==='detail'&&deck[n+1]?.kind==='photo')urls.push(fileImage(deck[n+1].photos[0]));
    for(const u of urls){const preload=new Image();preload.fetchPriority='low';preload.src=u}
  });
@@ -648,7 +670,7 @@ function onKey(e){
  if(e.target.closest('input,textarea,select,[contenteditable=true]'))return;
  const k=({BracketLeft:'[',BracketRight:']'})[e.code]||
   ({'【':'[','】':']','［':'[','］':']','「':'[','」':']'})[e.key]||e.key.toLowerCase();
- if(/^[0-9]$/.test(k)){e.preventDefault();numberBuffer=(numberBuffer+k).slice(-2);nudge('转到第 '+numberBuffer+' 页　↵');clearTimeout(numberTimer);numberTimer=setTimeout(numericJump,numberBuffer.length===2?250:1400);return}
+ if(/^[0-9]$/.test(k)){e.preventDefault();numberBuffer=(numberBuffer+k).slice(-3);nudge('转到第 '+numberBuffer+' 页　↵');clearTimeout(numberTimer);numberTimer=setTimeout(numericJump,numberBuffer==='10'?800:numberBuffer.length>=2?250:1400);return}
  if(k==='enter'&&numberBuffer){e.preventDefault();numericJump();return}
  if(numberBuffer&&k!=='escape'){clearTimeout(numberTimer);numberBuffer='';$('#hint').hidden=true}
  if(k==='escape'){
@@ -669,7 +691,7 @@ function onKey(e){
    else if(k==='arrowup'||k==='arrowdown')nextPoint(step);
    else draw(page+step);return
  }
- if(['o','f','b','home','end','m','v','+','=','z','?','/','t','[',']'].includes(k))e.preventDefault();else return;
+ if(['o','l','f','b','home','end','m','v','+','=','z','?','/','t','[',']'].includes(k))e.preventDefault();else return;
  if(k==='o'||k==='?'||k==='/')overview();
  if(k==='b')backTo();
  if(k==='f')fullscreen();
@@ -678,6 +700,7 @@ function onKey(e){
  if(k==='m'){
    if(page===masterPage&&back.length)backTo();else draw(masterPage,{jump:true});
  }
+ if(k==='l'){$('[data-district]',root)?.click();return}
  if(k==='t'){
    const id=deck[page-1].node;
    if(id)draw(page===entryFor(id)?detailFor(id):entryFor(id));

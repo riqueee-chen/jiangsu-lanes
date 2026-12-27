@@ -54,6 +54,17 @@ const SEQUENCE = [
   "photos": []
  },
  {
+  "kind": "route",
+  "title": "技术路线",
+  "plates": [
+   "d145"
+  ],
+  "photos": [],
+  "topic": "route",
+  "copy": "存貌、兴业、通巷、安居四项策略，共同指导两条街道与四条巷弄的更新。",
+  "p": 6
+ },
+ {
   "kind": "study",
   "title": "存貌　保留里弄的开间",
   "plates": [
@@ -72,7 +83,7 @@ const SEQUENCE = [
    "海格园",
    "沿街店屋"
   ],
-  "p": 6
+  "p": 7
  },
  {
   "kind": "study",
@@ -91,7 +102,7 @@ const SEQUENCE = [
    "海格园 · 改造前",
    "首层改造后"
   ],
-  "p": 7
+  "p": 8
  },
  {
   "kind": "study",
@@ -108,7 +119,7 @@ const SEQUENCE = [
   "labels": [
    "创智巷南段"
   ],
-  "p": 8
+  "p": 9
  },
  {
   "kind": "study",
@@ -127,7 +138,7 @@ const SEQUENCE = [
    "改造前",
    "改造后"
   ],
-  "p": 9
+  "p": 10
  },
  {
   "kind": "study",
@@ -144,10 +155,10 @@ const SEQUENCE = [
   "labels": [
    "长宁区工人文化宫前场剖面"
   ],
-  "p": 10
+  "p": 11
  },
  {
-  "p": 11,
+  "p": 12,
   "title": "江苏路与愚园路",
   "kind": "context",
   "plates": [
@@ -163,7 +174,7 @@ const SEQUENCE = [
    "d06"
   ],
   "photos": [],
-  "p": 12
+  "p": 13
  },
  {
   "kind": "chapter",
@@ -173,7 +184,7 @@ const SEQUENCE = [
   ],
   "photos": [],
   "lane": "gongxue",
-  "p": 13
+  "p": 14
  },
  {
   "kind": "street",
@@ -184,7 +195,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "mode": "plan",
-  "p": 14
+  "p": 15
  },
  {
   "kind": "street",
@@ -195,7 +206,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "mode": "pano",
-  "p": 15
+  "p": 16
  },
  {
   "kind": "cut",
@@ -205,7 +216,7 @@ const SEQUENCE = [
   ],
   "photos": [],
   "lane": "gongxue",
-  "p": 16
+  "p": 17
  },
  {
   "kind": "photo",
@@ -217,7 +228,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "01",
   "copy": "弧形看台顺着草坪边缘展开。看台前的扇形亭向草坪敞开。",
-  "p": 17
+  "p": 18
  },
  {
   "kind": "detail",
@@ -229,7 +240,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "node": "01",
-  "p": 18
+  "p": 19
  },
  {
   "kind": "photo",
@@ -241,7 +252,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "02",
   "copy": "滑梯和攀爬网共用一座高台，旁边的秋千和廊架沿三角形场地的边缘布置。",
-  "p": 19
+  "p": 20
  },
  {
   "kind": "detail",
@@ -253,7 +264,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "node": "02",
-  "p": 20
+  "p": 21
  },
  {
   "kind": "photo",
@@ -265,7 +276,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "03",
   "copy": "花架和长凳沿广场一侧布置，北侧正对弈读堂的南厅。",
-  "p": 21
+  "p": 22
  },
  {
   "kind": "detail",
@@ -277,7 +288,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "node": "03",
-  "p": 22
+  "p": 23
  },
  {
   "kind": "photo",
@@ -289,7 +300,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "04",
   "copy": "北厅的棋桌靠窗排开，南厅面向花荫台。阅览廊沿内院连接两厅。",
-  "p": 23
+  "p": 24
  },
  {
   "kind": "detail",
@@ -302,7 +313,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "node": "04",
-  "p": 24
+  "p": 25
  },
  {
   "kind": "detail",
@@ -315,7 +326,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "05",
   "copy": "听水台西侧，长凳沿巷边的树荫布置。中间的步道直通广场。",
-  "p": 25
+  "p": 26
  },
  {
   "kind": "photo",
@@ -327,7 +338,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "06",
   "copy": "水台从中心向外逐级降低，树下的长凳朝向水面。",
-  "p": 26
+  "p": 27
  },
  {
   "kind": "detail",
@@ -339,7 +350,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "node": "06",
-  "p": 27
+  "p": 28
  },
  {
   "kind": "photo",
@@ -351,7 +362,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "YK",
   "copy": "地铁口外，长凳穿插在树阵之间。隔着广场，能看见树下庭的低檐。",
-  "p": 28
+  "p": 29
  },
  {
   "kind": "detail",
@@ -363,7 +374,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "node": "YK",
-  "p": 29
+  "p": 30
  },
  {
   "kind": "photo",
@@ -375,7 +386,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "07",
   "copy": "咖啡厅的低檐围着庭中大树折转。推拉扇一开，吧台就和外廊相连。",
-  "p": 30
+  "p": 31
  },
  {
   "kind": "detail",
@@ -388,7 +399,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "node": "07",
-  "p": 31
+  "p": 32
  },
  {
   "kind": "photo",
@@ -400,7 +411,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "GS",
   "copy": "扇形铺装从球场一侧向外展开，树池之间的折线长凳正对球场。",
-  "p": 32
+  "p": 33
  },
  {
   "kind": "detail",
@@ -413,7 +424,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "node": "GS",
-  "p": 33
+  "p": 34
  },
  {
   "kind": "photo",
@@ -425,7 +436,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "08",
   "copy": "两段弧形格栅围着树池，行人可以从两处开口穿过环亭。",
-  "p": 34
+  "p": 35
  },
  {
   "kind": "detail",
@@ -437,7 +448,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "node": "08",
-  "p": 35
+  "p": 36
  },
  {
   "kind": "photo",
@@ -449,7 +460,7 @@ const SEQUENCE = [
   "lane": "gongxue",
   "node": "09",
   "copy": "二层连桥接通南北两翼，桥下留出一条从街道走进环亭园的通道。",
-  "p": 36
+  "p": 37
  },
  {
   "kind": "detail",
@@ -462,7 +473,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "gongxue",
   "node": "09",
-  "p": 37
+  "p": 38
  },
  {
   "kind": "chapter",
@@ -472,7 +483,7 @@ const SEQUENCE = [
   ],
   "photos": [],
   "lane": "mulin",
-  "p": 38
+  "p": 39
  },
  {
   "kind": "street",
@@ -483,7 +494,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "mulin",
   "mode": "plan",
-  "p": 39
+  "p": 40
  },
  {
   "kind": "street",
@@ -494,7 +505,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "mulin",
   "mode": "pano",
-  "p": 40
+  "p": 41
  },
  {
   "kind": "cut",
@@ -504,7 +515,7 @@ const SEQUENCE = [
   ],
   "photos": [],
   "lane": "mulin",
-  "p": 41
+  "p": 42
  },
  {
   "kind": "photo",
@@ -516,7 +527,7 @@ const SEQUENCE = [
   "lane": "mulin",
   "node": "10",
   "copy": "首层沿街退进，长椅设在檐下。走进楼里，房间和走廊围着一座植树的内院。",
-  "p": 42
+  "p": 43
  },
  {
   "kind": "detail",
@@ -530,7 +541,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "mulin",
   "node": "10",
-  "p": 43
+  "p": 44
  },
  {
   "kind": "photo",
@@ -542,7 +553,7 @@ const SEQUENCE = [
   "lane": "mulin",
   "node": "11",
   "copy": "托育中心的入口退到转角檐下，家长在这里接送孩子。穿过首层，后院的游戏环道绕树展开。",
-  "p": 44
+  "p": 45
  },
  {
   "kind": "detail",
@@ -555,7 +566,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "mulin",
   "node": "11",
-  "p": 45
+  "p": 46
  },
  {
   "kind": "photo",
@@ -567,7 +578,7 @@ const SEQUENCE = [
   "lane": "mulin",
   "node": "12",
   "copy": "镜池两侧的石带通向树下长椅。隔着院墙的花窗，巷里也能看见庭中的树影。",
-  "p": 46
+  "p": 47
  },
  {
   "kind": "detail",
@@ -581,7 +592,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "mulin",
   "node": "12",
-  "p": 47
+  "p": 48
  },
  {
   "kind": "photo",
@@ -593,7 +604,7 @@ const SEQUENCE = [
   "lane": "mulin",
   "node": "13",
   "copy": "楼间广场中央留出空地，回形石带两侧的树池旁设有长凳和围桌交谈的座位。",
-  "p": 48
+  "p": 49
  },
  {
   "kind": "detail",
@@ -607,7 +618,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "mulin",
   "node": "13",
-  "p": 49
+  "p": 50
  },
  {
   "kind": "photo",
@@ -619,7 +630,7 @@ const SEQUENCE = [
   "lane": "mulin",
   "node": "14",
   "copy": "校门旁的等候廊紧挨门卫，长凳沿墙布置。二层活动室从屋顶的天窗采光。",
-  "p": 50
+  "p": 51
  },
  {
   "kind": "detail",
@@ -633,7 +644,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "mulin",
   "node": "14",
-  "p": 51
+  "p": 52
  },
  {
   "kind": "photo",
@@ -645,7 +656,7 @@ const SEQUENCE = [
   "lane": "mulin",
   "node": "15",
   "copy": "共享大厅向后广场敞开，台阶沿门廊展开。沿广场一侧的外梯可以走上二层花园。",
-  "p": 52
+  "p": 53
  },
  {
   "kind": "detail",
@@ -659,7 +670,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "mulin",
   "node": "15",
-  "p": 53
+  "p": 54
  },
  {
   "kind": "chapter",
@@ -669,7 +680,7 @@ const SEQUENCE = [
   ],
   "photos": [],
   "lane": "chuangzhi",
-  "p": 54
+  "p": 55
  },
  {
   "kind": "street",
@@ -680,7 +691,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "mode": "plan",
-  "p": 55
+  "p": 56
  },
  {
   "kind": "street",
@@ -691,7 +702,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "mode": "pano",
-  "p": 56
+  "p": 57
  },
  {
   "kind": "cut",
@@ -703,7 +714,7 @@ const SEQUENCE = [
    "arcade"
   ],
   "lane": "chuangzhi",
-  "p": 57
+  "p": 58
  },
  {
   "kind": "photo",
@@ -715,7 +726,7 @@ const SEQUENCE = [
   "lane": "chuangzhi",
   "node": "16",
   "copy": "街角的红色折板高低起伏，长座沿折板前缘排开。中间几级踏步通向台上。",
-  "p": 58
+  "p": 59
  },
  {
   "kind": "detail",
@@ -727,7 +738,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "node": "16",
-  "p": 59
+  "p": 60
  },
  {
   "kind": "photo",
@@ -739,7 +750,7 @@ const SEQUENCE = [
   "lane": "chuangzhi",
   "node": "17",
   "copy": "红色折板从两端撑起亭顶，顶部留出一道三角形开口，行人可以从亭下穿过。",
-  "p": 60
+  "p": 61
  },
  {
   "kind": "detail",
@@ -751,7 +762,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "node": "17",
-  "p": 61
+  "p": 62
  },
  {
   "kind": "photo",
@@ -763,7 +774,7 @@ const SEQUENCE = [
   "lane": "chuangzhi",
   "node": "18",
   "copy": "细柱托起起伏的白色顶棚，檐下长椅朝向草坪。隔着草坪能望见老宅。",
-  "p": 62
+  "p": 63
  },
  {
   "kind": "detail",
@@ -775,7 +786,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "node": "18",
-  "p": 63
+  "p": 64
  },
  {
   "kind": "photo",
@@ -787,7 +798,7 @@ const SEQUENCE = [
   "lane": "chuangzhi",
   "node": "19",
   "copy": "书架和长桌沿庭院相邻的两边布置。从廊前走下台阶，就到树下的镜池边。",
-  "p": 64
+  "p": 65
  },
  {
   "kind": "detail",
@@ -799,7 +810,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "node": "19",
-  "p": 65
+  "p": 66
  },
  {
   "kind": "photo",
@@ -811,7 +822,7 @@ const SEQUENCE = [
   "lane": "chuangzhi",
   "node": "20",
   "copy": "两间展廊夹着一条穿街步道，向南通到圆形路演场。沿广场的橙色宽阶可以走上二层。",
-  "p": 66
+  "p": 67
  },
  {
   "kind": "detail",
@@ -825,7 +836,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "node": "20",
-  "p": 67
+  "p": 68
  },
  {
   "kind": "photo",
@@ -837,7 +848,7 @@ const SEQUENCE = [
   "lane": "chuangzhi",
   "node": "21",
   "copy": "吧台沿街延伸到外带窗，顾客可以停在折檐下取餐。另一侧的窗边座席朝向树院。",
-  "p": 68
+  "p": 69
  },
  {
   "kind": "detail",
@@ -851,7 +862,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "node": "21",
-  "p": 69
+  "p": 70
  },
  {
   "kind": "photo",
@@ -863,7 +874,7 @@ const SEQUENCE = [
   "lane": "chuangzhi",
   "node": "22",
   "copy": "二层裙房连起七栋住宅。沿首层骑楼往前走，店铺和内院入口交替出现。",
-  "p": 70
+  "p": 71
  },
  {
   "kind": "detail",
@@ -877,7 +888,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "node": "22",
-  "p": 71
+  "p": 72
  },
  {
   "kind": "photo",
@@ -889,7 +900,7 @@ const SEQUENCE = [
   "lane": "chuangzhi",
   "node": "23",
   "copy": "三座连廊在三层串起四栋楼。地面的书吧、工坊和市集朝向庭院，行人从桥下穿行。",
-  "p": 72
+  "p": 73
  },
  {
   "kind": "detail",
@@ -903,7 +914,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "node": "23",
-  "p": 73
+  "p": 74
  },
  {
   "kind": "photo",
@@ -916,7 +927,7 @@ const SEQUENCE = [
   "lane": "chuangzhi",
   "node": "24",
   "copy": "咖啡吧和共创台分处首层两端，样机展台沿通道排开。沿街长梯逐层折返，通向屋顶花园。",
-  "p": 74
+  "p": 75
  },
  {
   "kind": "detail",
@@ -930,7 +941,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "chuangzhi",
   "node": "24",
-  "p": 75
+  "p": 76
  },
  {
   "kind": "chapter",
@@ -940,7 +951,7 @@ const SEQUENCE = [
   ],
   "photos": [],
   "lane": "youyi",
-  "p": 76
+  "p": 77
  },
  {
   "kind": "street",
@@ -951,7 +962,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "mode": "plan",
-  "p": 77
+  "p": 78
  },
  {
   "kind": "street",
@@ -962,7 +973,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "mode": "pano",
-  "p": 78
+  "p": 79
  },
  {
   "kind": "cut",
@@ -974,7 +985,7 @@ const SEQUENCE = [
    "theatre"
   ],
   "lane": "youyi",
-  "p": 79
+  "p": 80
  },
  {
   "kind": "photo",
@@ -986,7 +997,7 @@ const SEQUENCE = [
   "lane": "youyi",
   "node": "25",
   "copy": "从武定西路走进绿径，长廊绕过茶座通向院子。天光从折板屋顶的长窗落进茶室。",
-  "p": 80
+  "p": 81
  },
  {
   "kind": "detail",
@@ -1000,7 +1011,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "node": "25",
-  "p": 81
+  "p": 82
  },
  {
   "kind": "photo",
@@ -1012,7 +1023,7 @@ const SEQUENCE = [
   "lane": "youyi",
   "node": "26",
   "copy": "工坊的拱顶下排着印台，印好的作品挂到廊下，隔着弄堂正对剧场。",
-  "p": 82
+  "p": 83
  },
  {
   "kind": "detail",
@@ -1024,7 +1035,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "node": "26",
-  "p": 83
+  "p": 84
  },
  {
   "kind": "photo",
@@ -1036,7 +1047,7 @@ const SEQUENCE = [
   "lane": "youyi",
   "node": "27",
   "copy": "剧场的坐阶面向对街的版画工坊。观众在台阶上等开场，弄堂中间仍能通行。",
-  "p": 84
+  "p": 85
  },
  {
   "kind": "detail",
@@ -1048,7 +1059,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "node": "27",
-  "p": 85
+  "p": 86
  },
  {
   "kind": "photo",
@@ -1061,7 +1072,7 @@ const SEQUENCE = [
   "lane": "youyi",
   "node": "28",
   "copy": "二层书桥连接食堂和办公楼。桥下的通道从树阵和水庭之间穿过，连起两座广场。",
-  "p": 86
+  "p": 87
  },
  {
   "kind": "detail",
@@ -1074,7 +1085,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "node": "28",
-  "p": 87
+  "p": 88
  },
  {
   "kind": "photo",
@@ -1086,7 +1097,7 @@ const SEQUENCE = [
   "lane": "youyi",
   "node": "29",
   "copy": "木柱托起棋亭的桁架和金属屋面。坐在亭里，隔着广场可以看见乐村 50 号老宅。",
-  "p": 88
+  "p": 89
  },
  {
   "kind": "detail",
@@ -1100,7 +1111,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "node": "29",
-  "p": 89
+  "p": 90
  },
  {
   "kind": "photo",
@@ -1113,7 +1124,7 @@ const SEQUENCE = [
   "lane": "youyi",
   "node": "30",
   "copy": "弧形看台沿滑板碗池一侧展开。坐在书廊里，抬头就能看见滑手。",
-  "p": 90
+  "p": 91
  },
  {
   "kind": "detail",
@@ -1126,7 +1137,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "node": "30",
-  "p": 91
+  "p": 92
  },
  {
   "kind": "photo",
@@ -1138,7 +1149,7 @@ const SEQUENCE = [
   "lane": "youyi",
   "node": "31",
   "copy": "面包房的取货窗开向弄口转角，屋顶天窗把光线引入挑空的工场。",
-  "p": 92
+  "p": 93
  },
  {
   "kind": "detail",
@@ -1150,7 +1161,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "node": "31",
-  "p": 93
+  "p": 94
  },
  {
   "kind": "photo",
@@ -1162,7 +1173,7 @@ const SEQUENCE = [
   "lane": "youyi",
   "node": "32",
   "copy": "公寓与面包房隔弄相望，首层书厅向街道开放，屋顶留出种植池。",
-  "p": 94
+  "p": 95
  },
  {
   "kind": "detail",
@@ -1174,7 +1185,7 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "node": "32",
-  "p": 95
+  "p": 96
  },
  {
   "kind": "photo",
@@ -1186,7 +1197,7 @@ const SEQUENCE = [
   "lane": "youyi",
   "node": "33",
   "copy": "三座院子彼此相通，首层书廊向街坊开放。住户沿外廊回到各自家中。",
-  "p": 96
+  "p": 97
  },
  {
   "kind": "detail",
@@ -1201,10 +1212,10 @@ const SEQUENCE = [
   "photos": [],
   "lane": "youyi",
   "node": "33",
-  "p": 97
+  "p": 98
  },
  {
-  "p": 98,
+  "p": 99,
   "title": "四条巷弄的横剖面",
   "kind": "compare",
   "plates": [
@@ -1222,7 +1233,7 @@ const SEQUENCE = [
   ]
  },
  {
-  "p": 99,
+  "p": 100,
   "title": "设计与指导",
   "kind": "credit",
   "plates": [],

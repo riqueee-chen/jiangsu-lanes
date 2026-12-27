@@ -14,13 +14,14 @@
   <meta property="og:image" content="https://riqueee-chen.github.io/jiangsu-lanes/assets/cover.jpg">
   <link rel="icon" type="image/png" href="assets/icon.png">
 
-  <link rel="stylesheet" href="assets/talk.css?v=a6c87b512f">
+  <link rel="stylesheet" href="assets/talk.css?v=704c78e9b7">
   <link rel="preload" href="assets/type-500.woff2" as="font" type="font/woff2" crossorigin>
-  <script defer src="assets/catalog.js?v=237581bb33"></script>
+  <script defer src="assets/catalog.js?v=16a418646a"></script>
   <script defer src="assets/chapters.js?v=3a212d862d"></script>
-  <script defer src="assets/sequence.js?v=4062452a60"></script>
-  <script defer src="assets/talk.js?v=1081d69348"></script>
-  <script defer src="assets/viewer.js?v=7e5d3cd7ef"></script>
+  <script defer src="assets/district.js?v=e57321cb3a"></script>
+  <script defer src="assets/sequence.js?v=df76dd4a5a"></script>
+  <script defer src="assets/talk.js?v=4217f08f8c"></script>
+  <script defer src="assets/viewer.js?v=5c5d3bc420"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none">
@@ -60,7 +61,7 @@
     <div id="focus-tools"></div>
     <div class="transport">
       <button id="prev" title="上一页 (←)" aria-label="上一页" aria-keyshortcuts="ArrowLeft PageUp"><svg class="icon"><use href="#page-left"/></svg></button>
-      <button id="page" aria-label="选择页码" title="选择页码" aria-haspopup="dialog"><span id="number">01</span><span class="faint"> / 99</span></button>
+      <button id="page" aria-label="选择页码" title="选择页码" aria-haspopup="dialog"><span id="number">01</span><span class="faint"> / 100</span></button>
       <button id="next" title="下一页 (→)" aria-label="下一页" aria-keyshortcuts="ArrowRight PageDown"><svg class="icon"><use href="#page-right"/></svg></button>
       <button id="full" title="全屏放映 (F)" aria-label="全屏放映" aria-keyshortcuts="f"><svg class="icon"><use href="#expand"/></svg></button>
     </div>
@@ -76,7 +77,8 @@
 <dialog id="viewer" aria-labelledby="viewer-name">
   <div class="viewer-shell">
     <div class="viewer-header">
-      <span id="viewer-index" class="tabular"></span><h2 id="viewer-name"></h2>
+      <span id="viewer-index" class="tabular"></span><h2 id="viewer-name" aria-live="polite"></h2>
+      <span class="district-actions" hidden><button data-action="focus-site">定位细部</button><span id="district-jump"></span></span>
       <button class="icon-only" data-action="close" aria-label="关闭大图" aria-keyshortcuts="z Escape" title="关闭大图 (Z)" autofocus><svg class="icon"><use href="#cross"/></svg></button>
     </div>
     <div class="canvas" id="canvas" tabindex="0" role="region" aria-label="图纸，可拖动、滚轮或双指缩放">
