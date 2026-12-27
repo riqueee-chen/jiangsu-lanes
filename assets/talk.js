@@ -4,28 +4,38 @@
 const deck=SEQUENCE, count=deck.length,root=$('#frame'), indexPanel=$('#outline'), loupe=$('#viewer');
 const findPage=test=>1+deck.findIndex(test);
 const begins=chapter.map(c=>findPage(s=>s.kind==='chapter'&&s.lane===c.slug));
-const entryFor=id=>findPage(s=>s.node===id)||({'15':17,'26':31,'27':31}[id])||begins[nodeById[id].l];
+const masterPage=findPage(s=>s.kind==='master');
+const entryFor=id=>nodeById[id]?.p||masterPage;
+const detailFor=id=>findPage(s=>s.node===id&&s.kind==='detail');
 const chapterOf=s=>chapter.findIndex(c=>s.lane===c.slug);
 const groups=[
- {t:'小组设计',a:1,b:6,photo:'roadmap'},
+ {t:'小组设计',a:1,b:begins[0]-1,photo:'roadmap'},
  ...chapter.map((c,i)=>({t:c.lane,a:begins[i],b:(begins[i+1]||count-1)-1,photo:c.lead})),
  {t:'对照与署名',a:count-1,b:count,photo:'network'}
 ];
 const belongs=n=>groups.findIndex(c=>n>=c.a&&n<=c.b);
 const groupFor=i=>groups[belongs(i)];
-const mainPage={home:1,talk:1,contents:2,context:3,plan:6,lanes:7,cinema:1,gongxue:8,'gongxue-plan':8,'gongxue-axo':9,mulin:15,chuangzhi:22,youyi:29,authors:37};
+const mainPage={home:1,talk:1,contents:2,context:3,plan:masterPage,lanes:begins[0],cinema:1,authors:count,compare:count-1};
+chapter.forEach((c,j)=>{
+ mainPage[c.slug]=begins[j];
+ for(const [suffix,mode]of [['plan','plan'],['axo','pano'],['cut','cut']]){
+  mainPage[c.slug+'-'+suffix]=findPage(s=>s.lane===c.slug&&(mode==='cut'?s.kind==='cut':s.mode===mode));
+ }
+});
+for(const s of deck)if(s.topic)mainPage[s.topic]=s.p;
 const colour=['#866312','#9b4637','#345f82','#3e5944'];
-let page=0, selected='04', chosenGroup=-1, back=[], pendingTouch=null, mutedClickUntil=0, pageIndex=1;
+let page=0, selected='01', chosenGroup=-1, back=[], pendingTouch=null, mutedClickUntil=0, pageIndex=1;
 let introKey=0, lastCover=0, filmHold=false, playingBeforeDialog=false, inactive=0;
 let panelMode=0, numberBuffer='', numberTimer=0, idleTimer=0, hintTimer=0;
 const clipName=id=>movie.find(m=>m.lead===id);
 const routePage=hash=>{
  const id=hash.replace(/^#/,'');
  if(id==='sheets'){location.replace('explore.html#sheets');return 1}
- if(/^node-\d\d$/.test(id)&&nodeById[id.slice(5)])return entryFor(id.slice(5));
+ const key=/^(node|detail)-([0-9]{2}|YK|GS)$/i.exec(id);
+ if(key&&nodeById[key[2].toUpperCase()])return key[1].toLowerCase()==='detail'?detailFor(key[2].toUpperCase()):entryFor(key[2].toUpperCase());
  if(/^film-(08|12)$/.test(id))return entryFor(id.slice(-2));
  const num=/^(?:p-?|slide-?)?(\d{1,2})$/.exec(id);
- return num&&+num[1]>0&&+num[1]<=count?+num[1]:mainPage[id]||1;
+ return num&&+num[1]>0&&+num[1]<=count?+num[1]:(Object.hasOwn(mainPage,id)?mainPage[id]:1);
 };
 function setURL(n){
  const frag='#p-'+two(n);
@@ -45,24 +55,24 @@ function plate(id,label,extra=''){
  return `<figure class="plate ${extra}" data-picture="${id}">
   <div class="well"><div class="drawing">
     <button class="zoomTarget drawButton" data-plate="${id}" aria-label="放大${q.t}"><img class="drawing-img" draggable="false" src="drawings/${id}.webp" width="${q.w}" height="${q.h}" alt="${q.t}">${icon('lens')}</button>
-    ${primary?'<div id="master-pins">'+markers()+'</div>':street?q.pins.map(pinButton).join(''):''}
+    ${primary?'<div id="master-pins">'+markers()+'</div>':street?q.pins.map(p=>pinButton(p,q)).join(''):''}
   </div></div>
-  <figcaption><span>${label===undefined?q.t:label}</span><div data-ruler="${id}"></div></figcaption>
+  <figcaption><span>${label===undefined?q.t:label}</span>${q.m?'<div data-ruler="'+id+'"></div>':''}</figcaption>
  </figure>`
 }
-function pinButton(pin){
- const a=nodeById[pin.i],t=a.i+' '+a.t;
- return `<button data-go="${entryFor(pin.i)}" class="street-pin" data-lane="${a.l}" aria-label="查看${t}" title="${t}" style="left:${pin.x*100}%;top:${pin.y*100}%">${pin.i}</button>`
+function pinButton(pin,q){
+ const a=nodeById[pin.i],t=mark(a.i)+' '+a.t;
+ return `<button data-go="${entryFor(pin.i)}" class="street-pin${q.nativeKey?' native-mark':''}" data-lane="${a.l}" aria-label="查看${t}" title="${t}" style="left:${(pin.px??pin.x)*100}%;top:${(pin.py??pin.y)*100}%">${mark(pin.i)}</button>`
 }
 function markers(){
- return nodes.map(a=>`<button class="marker" data-lane="${a.l}" data-pin="${a.i}" style="left:${a.x*100}%;top:${a.y*100}%" aria-label="${a.i} ${a.t}" title="${a.t}" aria-pressed="${a.i===selected}">${a.i}</button>`).join('')
+ return nodes.map(a=>`<button class="marker" data-lane="${a.l}" data-pin="${a.i}" style="left:${a.x*100}%;top:${a.y*100}%" aria-label="${mark(a.i)} ${a.t}" title="${a.t}" aria-pressed="${a.i===selected}">${mark(a.i)}</button>`).join('')
 }
 function selectPin(id){
  const a=nodeById[id];if(!a)return;
  selected=id;chosenGroup=a.l;
  const c=chapter[chosenGroup],feat=features[id];
- const links=[...nodes.filter(n=>n.l===a.l)].map(n=>`<button data-key="${n.i}" aria-pressed="${n.i===selected}"><b>${n.i}</b> ${n.t}</button>`).join('');
- const show=feat?'进入节点': ['15','26','27'].includes(id)?'查看沿街剖轴测':'进入'+c.lane;
+ const links=[...nodes.filter(n=>n.l===a.l)].map(n=>`<button data-key="${n.i}" aria-pressed="${n.i===selected}"><b>${mark(n.i)}</b> ${n.t}</button>`).join('');
+ const show='进入节点';
  const aside=$('#map-info');
  if(aside){
    const inside=aside.contains(document.activeElement),changed=aside.dataset.group!==String(chosenGroup);
@@ -71,7 +81,7 @@ function selectPin(id){
     aside.innerHTML=`<div class="map-key">${links}</div><div class="pick"></div>`;
     if(inside)$('[data-key="'+id+'"]',aside)?.focus({preventScroll:true});
    }
-   $('.pick',aside).innerHTML=`<span><b>${a.i}</b>　${a.t}</span>${goButton(entryFor(id),show+' '+icon('page-open'),'action')}`;
+   $('.pick',aside).innerHTML=`<span><b>${mark(a.i)}</b>　${a.t}</span>${goButton(entryFor(id),show+' '+icon('page-open'),'action')}`;
    if(feat) $('.pick button',aside).setAttribute('aria-label','查看'+a.t);
    $$('[data-key]',aside).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===id)));
    $('#map-copy').dataset.lane=chosenGroup;
@@ -84,7 +94,7 @@ function selectPin(id){
  if(loupe.open){
   const pick=$('#viewer-map-choice');
   pick.dataset.lane=chosenGroup;
-  pick.innerHTML=goButton(entryFor(id),a.i+'　'+a.t+' '+icon('page-open'),'action');
+  pick.innerHTML=goButton(entryFor(id),mark(a.i)+'　'+a.t+' '+icon('page-open'),'action');
  }
 }
 function fitDrawings(){
@@ -92,14 +102,14 @@ function fitDrawings(){
   const id=fig.dataset.picture, q=plates[id];
   const well=$('.well',fig),art=$('.drawing',fig);
   if(!well||!art||!q)continue;
-  const ratio=fig.classList.contains('lane-strip')&&id!=='d34'?960/427:q.w/q.h;
+  const ratio=fig.classList.contains('lane-strip')&&!q.plan?960/427:q.w/q.h;
   const width=Math.min(well.clientWidth,well.clientHeight*ratio);
   if(width<=0)continue;
   art.style.width=width+'px';art.style.height=width/ratio+'px';
-  art.style.setProperty('--pin',Math.min(38,Math.max(21,width*.0228))+'px');
+  art.style.setProperty('--pin',Math.min(38,Math.max(16,width*(id==='d25'||id==='d37'?.0188:.0227)))+'px');
   const bar=fig.querySelector('[data-ruler]');
   if(bar)ruler(bar,width,id,Math.min(Math.max(88,innerWidth*.089),width*.38,182));
-  if(q.pins)q.pins.forEach((pin,i)=>{const b=$$('.street-pin',art)[i];b.style.top=(.5+(pin.y-.5)*(q.h/q.w)*ratio)*100+'%'});
+  if(q.pins)layOutStreet(art,q,width,ratio);
   if(id==='d06'){
    art.style.setProperty('--marker',Math.min(32,width*.0334)+'px');
    placePins($('#master-pins'),width);
@@ -125,8 +135,8 @@ function contents(){
     <h2>四条巷弄</h2>
     <div class="toc">
      <button data-go="3"><small>03</small><b>街区更新</b><span>小组设计</span>${icon('page-right')}</button>
-     ${chapter.map((c,j)=>`<button data-lane="${j}" data-go="${begins[j]}"><small>${two(begins[j])}</small><b>${c.lane}</b><span>${c.author}</span>${icon('page-right')}</button>`).join('')}
-     <button data-go="36"><small>36</small><b>街巷对照</b><span>横剖面</span>${icon('page-right')}</button>
+     ${chapter.map((c,j)=>`<button data-lane="${j}" data-go="${begins[j]}"><small>${two(begins[j])}</small><b>${c.lane}</b><span>${c.author}　${c.featured.length} 处</span>${icon('page-right')}</button>`).join('')}
+     <button data-go="${count-1}"><small>${two(count-1)}</small><b>街巷对照</b><span>横剖面</span>${icon('page-right')}</button>
     </div>
    </div>
  </div>`
@@ -150,7 +160,7 @@ function beforeAfter(){
     ${plate('d02','黑色表示更新涉及的建筑','compare-figure')}
    </div>
    <div class="principles">
-   ${[['存貌','保留里弄开间，接通总弄与支弄。'],['兴业','旧楼增设研发空间，沿街保留便民店铺。'],['通巷','接通巷口步道，串联街角绿地。'],['安居','改造老住宅，增设助餐点与照护设施。']].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
+   ${[['存貌','保留里弄开间，接通总弄与支弄。'],['安居','改造老住宅，增设助餐点与照护设施。'],['兴业','旧楼增设研发空间，沿街保留便民店铺。'],['通巷','接通巷口步道，串联街角绿地。']].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
    </div>
   </div>
  </div>`;
@@ -181,10 +191,37 @@ function comparisonInit(){
   set(Math.min(97,Math.max(3,+btn.getAttribute('aria-valuenow')+step)));
  };
  base.addEventListener('click',e=>{if(e.detail&&art.dataset.side==='both')base.dataset.plate=e.clientX>handle.getBoundingClientRect().left+16?'d03':'d02'});
- set(49);
+ set(comparisonPosition);
+}
+/* Diagrams from the group boards */
+function residents(s){
+ const units=['万人 / km²','%','%'];
+ return `<div class="page-stack population">
+  ${head('居住与通勤','<span class="sub">江苏路街道 · 13 个居民区</span>')}
+  <div class="pop-grid">${s.plates.map((v,i)=>plate(v,plates[v].t+'　'+units[i])).join('')}</div>
+  <div class="findings">
+   <p><b>81%</b>在 552 份就业问卷中，超过八成受访者住在街道以外。</p>
+   <p><b>9% 至 11%</b>南汪、华山和曹家堰的居民中，约每十人就有一名 12 岁以下的孩子。</p>
+   <p><b>33%</b>在西浜，60 岁以上居民约占三分之一。沿路歇脚和就近助餐同样重要。</p>
+  </div>
+ </div>`;
+}
+function study(s){
+ const kind=s.topic,main=s.plates[0],parts=s.plates.slice(1);
+ const accent={heritage:'#984633',care:'#815945',work:'#345f82',walk:'#415a45',axes:'#755f80'}[kind];
+ const info=kind==='work'?`<dl class="industry"><div><dt>科创空间</dt><dd>4.78 <i>→</i> 6.09</dd></div><div><dt>首层公共功能</dt><dd>12.47 <i>→</i> 17.65</dd></div><small>改造前后图示面积<br>单位为万平方米</small></dl>`:'';
+ const option=kind==='walk'?'<div class="bridge-copy">弄口等候　街角小坐　骑楼檐下　工坊与剧场</div>':'';
+ return `<div class="split studies study-${kind}" style="--tone:${accent}">
+  <div class="study-copy">
+   <div class="study-intro">${kick(s.tag)}<h2>${s.heading}</h2><p>${s.copy}</p></div>
+   <div class="study-insets">${parts.map((id,i)=>plate(id,s.labels[i])).join('')}${info}</div>
+   ${option}
+  </div>
+  ${plate(main,plates[main].t,'study-map')}
+ </div>`;
 }
 function context(){
- return `<div class="page-stack">${head('江苏路与愚园路')}
+ return `<div class="page-stack">${head('校门前的等候区与街角花园')}
    <div class="duo streets">
     <div class="example"><h3>市三女中 <span>江苏路</span></h3>${plate('d04','门房首层平面')}<p>门房朝向街道开设借阅窗和展示窗，接送等候区设在窗前。</p></div>
     <div class="example"><h3>街角客堂间 <span>愚园路</span></h3>${plate('d05','街角斜轴测')}<p>花池顺着路缘转弯，行人从花池之间走向路口。</p></div>
@@ -193,11 +230,11 @@ function context(){
 function master(){
  return `<div class="split map-layout">
     <div class="copy" id="map-copy">
-    ${kick('街区更新总平面')}<h2>四巷与 33 个节点</h2>
+    ${kick('街区更新总平面')}<h2>四巷与 35 处设计</h2>
     <div id="map-tabs">${chapter.map((c,i)=>`<button data-lane="${i}" data-maplane="${i}">${c.lane}</button>`).join('')}</div>
     <div id="map-info"></div>
    </div>
-   ${plate('d06','点击编号查看节点')}
+   ${plate('d06','01 至 33 为总平编号，A、B 为两处补充设计')}
  </div>`
 }
 
@@ -207,18 +244,19 @@ function laneCover(c,j){
     ${kick(`<b>${two(j+1)}</b>　${c.author}`)}
     <h2>${c.lane}</h2><p class="lane-en" lang="en">${c.en}</p>
     <p class="idea">${c.blurb}</p>
-    <div class="node-jumps">${c.featured.map(k=>goButton(entryFor(k),`<b>${k}</b>${nodeById[k].t} ${icon('page-open')}`)).join('')}</div>
+    <div class="node-jumps">${c.featured.map(k=>goButton(entryFor(k),`<b>${mark(k)}</b>${nodeById[k].t}`)).join('')}</div>
    </div>
    ${plate(plateKey(c.short),c.theme+' · 街道横剖面')}
  </div>`
 }
+/* A single visual index for all four lanes */
 function strip(s,c){
  const id=s.plates[0],q=plates[id];
- const extra=c.plan?`<div class="switch"><button data-go="8" aria-pressed="${id==='d34'}">平面</button><button data-go="9" aria-pressed="${id==='d07'}">斜轴测</button></div>`:'';
+ const extra=`<div class="switch">${[['plan','平面'],['pano','斜轴测']].map(([key,name])=>`<button data-go="${findPage(t=>t.kind==='street'&&t.lane===c.slug&&t.mode===key)}" aria-pressed="${s.mode===key}">${name}</button>`).join('')}</div>`;
  return `<div class="page-stack street-layout">
     ${head(q.t,extra)}
-    ${plate(id,c.range,'lane-strip')}
-    <div class="strip-list">${q.pins.slice().sort((a,b)=>a.x-b.x).map(a=>goButton(entryFor(a.i),`<b>${a.i}</b>${nodeById[a.i].t} ${icon('page-open')}`)).join('')}</div>
+    ${plate(id,c.range+(q.north?'　·　← 北':''),'lane-strip')}
+    <div class="strip-list">${q.pins.map(a=>goButton(entryFor(a.i),`<b>${mark(a.i)}</b>${nodeById[a.i].t}`)).join('')}</div>
   </div>`;
 }
 function cut(s,c){
@@ -232,24 +270,55 @@ function scene(s,c){
  const links=vid?`<button data-film="${vid.file}" class="action" aria-pressed="false">${icon('play')} 播放短片</button>`:alternate?`<button data-alt="${alternate}" class="action" aria-pressed="false">${icon('grid')} ${photoName(alternate)}</button>`:'';
  return `<div class="scene-page scene-${id}">
   <div class="hero">${openPhoto(id)}${vid?`<video id="clip" playsinline muted preload="none" hidden poster="films/${vid.file}.webp" src="films/${vid.file}.mp4" aria-label="${vid.label}"></video>`:''}</div>
-  <div class="caption"><h2><b>${id}</b>${nodeById[id].t}</h2><p>${f.copy}</p>${links}</div></div>`;
+  <div class="caption"><h2><b>${mark(id)}</b>${nodeById[id].t}</h2><p>${f.copy}</p>
+   <div class="scene-actions">${links}${goButton(s.p+1,'图纸 '+icon('page-right'),'action')}</div>
+  </div></div>`;
+}
+function briefLabel(key,id){
+ const t=plates[key].t.replace(nodeById[id].t,'').trim();
+ return t.replace('与听水台铺地平面','铺地平面').replace('与听水台斜轴测','街道斜轴测').split('，')[0]||'平面';
+}
+function tabLabel(key,id){
+ const t=briefLabel(key,id);
+ if(/折线剖面/.test(t))return '折线剖面';
+ if(/A–A/.test(t))return 'A–A 剖面';
+ if(/B–B/.test(t))return 'B–B 剖面';
+ if(/二层/.test(t))return '二层平面';
+ if(/爆炸/.test(t))return t.includes('斜轴测')?'爆炸斜轴测':'爆炸轴测';
+ if(/局部/.test(t))return '局部平面';
+ return t;
 }
 function detail(s,c){
- const id=s.node, name=nodeById[id].t,extra=s.photos[0],tech=s.kind==='detail',one=s.plates.length===1;
- const label=tech?s.title.split('　')[1]:'景观平面';
- let pair;
- if(!tech)pair=[openPhoto(id),plate(s.plates[0])];
- else if(one)pair=[plate(s.plates[0]),openPhoto(extra)];
- else pair=s.plates.map(k=>plate(k));
- const desc=!tech?`<p class="desc">${features[id].copy}</p>`:'';
- const option=tech&&extra&&!one?`<button class="action" data-photo="${extra}">${icon('lens')} ${photoName(extra)}</button>`:'';
- return `<div class="page-stack detail-layout node-${id} ${tech?'tech':'with-plan'}">
-  ${head(`<b>${id}</b>${name}`,option)}
-  <div class="duo pair">${pair.join('')}</div>${desc}
+ const id=s.node, name=nodeById[id].t;
+ const controls=s.plates.length>2?`<div class="switch view-tabs" aria-label="右图">${s.plates.slice(1).map((k,i)=>`<button data-drawing="${k}" aria-pressed="${!i}">${tabLabel(k,id)}</button>`).join('')}</div>`:'';
+ const pair=s.plates.slice(0,2).map(k=>plate(k,briefLabel(k,id)));
+ return `<div class="page-stack detail-layout tech node-${id}">
+  ${head(`<b>${mark(id)}</b>${name}`,controls)}
+  <div class="duo pair">${pair.join('')}</div>
+  ${s.copy?`<p class="desc">${s.copy}</p>`:''}
  </div>`;
 }
+function pickDrawing(key){
+ const s=deck[page-1],target=$('.pair .plate:last-child',root);
+ if(!target||!s.plates.slice(1).includes(key))return;
+ $$('.view-tabs button',root).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.drawing===key)));
+ fitter.unobserve($('.well',target));
+ target.outerHTML=plate(key,briefLabel(key,s.node));
+ fitter.observe($('.pair .plate:last-child .well',root));
+ balancePair();fitDrawings();
+}
+function balancePair(){
+ const duo=$('.detail-layout .pair',root);
+ if(!duo)return;
+ const [a,b]=$$('.plate',duo).map(fig=>plates[fig.dataset.picture]);
+ if(!a||!b)return;
+ const l=a.w/a.h,r=b.w/b.h;
+ const pct=Math.round(Math.max(34,Math.min(60,100*Math.sqrt(l)/(Math.sqrt(l)+Math.sqrt(r)))));
+ duo.style.setProperty('--first',pct+'%');
+ duo.dataset.layout=(l>1.95&&r>1.95)?'rows':r>3.25&&l<1.5?'wide':'pair';
+}
 function compare(s){
- const text=['家长靠墙等候，行人直穿弄口。','外梯通向露台，邻居围桌而坐。','骑楼为行人遮雨，橱窗展示样品。','剧场面向工坊，巷中留出通道。'];
+ const text=['家长靠墙等候，行人直穿弄口。','长椅沿墙布置，街角留出视线。','骑楼为行人遮雨，橱窗展示样品。','剧场面向工坊，巷中留出通道。'];
  return `<div class="page-stack">
    ${head('四条巷弄的横剖面','<span class="sub">剖切处两侧建筑首层的外墙间距</span>')}
    <div class="compare-grid">
@@ -261,14 +330,14 @@ function compare(s){
 }
 function credits(){
  return `<div class="split end-layout">
-  <button class="credit-map" data-go="6" aria-label="查看街区总平面"><img src="assets/network.webp" alt="巷道与更新节点拓扑图"></button>
+  <button class="credit-map" data-go="${masterPage}" aria-label="查看街区总平面"><img src="assets/network.webp" alt="巷道与更新节点拓扑图"></button>
   <div class="copy">
    <h2>弄堂硅巷　旧里新生</h2><p>江苏路街道城市更新设计</p>
-   <div class="people">${chapter.map((c,i)=>`<button data-go="${begins[i]}" data-lane="${i}"><b>${c.lane}</b>${c.author}</button>`).join('')}</div>
+   <div class="credit-people">${chapter.map((c,i)=>`<button data-go="${begins[i]}" data-lane="${i}"><b>${c.lane}</b>${c.author}</button>`).join('')}</div>
    <p>指导　张泽　孙彤宇　叶启明</p>
    <p>同济大学建筑与城市规划学院<br>2023 级城市设计专题</p>
    <small class="sources">人物　Teodor Javanaud Emdén / Skalgubbar、VizPeople<br>树木　Mikkel Eye / MEYE<br>模型与材质　Mint、Poly Haven、ambientCG</small>
-   <div class="end-actions"><a class="action go-browse" href="explore.html">自由浏览 ${icon('page-open')}</a><a class="action" href="jiangsu-lanes.pdf" target="_blank" rel="noopener">放映稿 PDF ${icon('page-open')}</a></div>
+   <div class="end-actions"><a class="action go-browse" href="explore.html">自由浏览 ${icon('page-open')}</a><a class="action" href="jiangsu-lanes.pdf" target="_blank" rel="noopener">汇报 PDF ${icon('page-open')}</a></div>
   </div></div>`
 }
 function renderSlide(s,j,c){
@@ -276,6 +345,8 @@ function renderSlide(s,j,c){
   case 'cover':return cover();
   case 'contents':return contents();
   case 'location':return locationSlide();
+  case 'people':return residents(s);
+  case 'study':return study(s);
   case 'before-after':return beforeAfter();
   case 'context':return context();
   case 'master':return master();
@@ -283,7 +354,6 @@ function renderSlide(s,j,c){
   case 'street':return strip(s,c);
   case 'cut':return cut(s,c);
   case 'photo':return scene(s,c);
-  case 'photo-plan':
   case 'detail':return detail(s,c);
   case 'compare':return compare(s);
   case 'credit':return credits()
@@ -293,19 +363,21 @@ function updateWhere(){
  const c=chapter[chapterOf(deck[page-1])],g=groupFor(page);
  $('#where').textContent=c?c.lane+'　'+c.author:page===1?'江苏路街道':page===2?'汇报目录':page===count?'设计与指导':g.t;
  $('#where').style.color=c?colour[chapter.indexOf(c)]:'';
- $('#number').textContent=two(page);$('#prev').disabled=page<=1;$('#next').disabled=page>=count;
+ $('#number').textContent=two(page);$('#page .faint').textContent=' / '+count;$('#prev').disabled=page<=1;$('#next').disabled=page>=count;
  const el=$('#to-origin');
  el.hidden=!back.length;
  if(!el.hidden)$('span',el).textContent='返回 '+two(back[back.length-1]);
  document.body.classList.toggle('has-back',!!back.length);
- $('#focus-tools').innerHTML=page===1?'<span class="key-tip">← →　翻页　　 O　总览　　 F　全屏</span>':'';
+ const slide=deck[page-1];
+ const cue=page===1?'← →　翻页　　 O　总览　　 F　全屏':slide.kind==='chapter'?'← →　逐页　　 ↑ ↓　跳过图纸页':slide.kind==='master'?'M　总平　　 B　返回':slide.node?(slide.kind==='detail'&&slide.plates.length>2?'[ ]　切换图纸　　 Z　放大':slide.node==='05'?'↑ ↓　切换节点　　 Z　放大':'↑ ↓　切换节点　　 T　图纸与人视　　 Z　放大'):'';
+ $('#focus-tools').innerHTML=cue?`<span class="key-tip">${cue}</span>`:'';
 }
 function overviewLink(){
  const s=deck[page-1];
- let hash=s.node?'node-'+s.node:s.lane?s.lane:page===6?'plan':page===count?'sheets':page===1?'home':'context';
+ let hash=s.node?'node-'+s.node:s.lane?s.lane:page===masterPage?'plan':page===count?'sheets':page===1?'home':'context';
  if(page===2)hash='lanes';
  if(s.kind==='cut')hash=s.lane+'-cut';
- if(s.kind==='street')hash=s.lane+(s.plates.includes('d34')?'-plan':'-axo');
+ if(s.kind==='street')hash=s.lane+(s.mode==='plan'?'-plan':'-axo');
  return 'explore.html?from='+two(page)+'#'+hash;
 }
 function refreshLinks(){$$('a.go-browse').forEach(el=>el.href=overviewLink())}
@@ -362,14 +434,17 @@ window.talkReader={
  resume,
  group(key){
   const s=deck[page-1],a=chapter[chapterOf(s)];
+  if(s.node)return Array.from(new Set([...s.photos,...features[s.node].plates.map(plateKey),key]));
   if(!plates[key])return Array.from(new Set([...s.photos,key]));
-  if(s.kind==='street'&&a.plan)return ['d34','d07'];
+  if(s.kind==='street'&&a.plan)return [plateKey(a.plan),plateKey(a.pano)];
   if(s.kind==='master')return ['d06'];
   if(s.kind==='cut')return [plateKey(a.section),plateKey(a.short)];
   return Array.from(new Set([...s.plates,key]));
  }
 };
 
+const drawingChoices=new Map(),alternateScenes=new Set();
+let comparisonPosition=49;
 function draw(n,{jump=false,fromIndex=false,replace=false}={}){
  n=Number(n);
  if(!Number.isInteger(n)||n<1||n>count)return;
@@ -377,16 +452,30 @@ function draw(n,{jump=false,fromIndex=false,replace=false}={}){
  if(indexPanel.open)indexPanel.close('next');
  const last=page;
  if(n===page&&!replace){resume();return}
- if(page&&jump&&page!==2&&page!==1&&!fromIndex){
+ if(page&&jump&&n===masterPage&&!fromIndex){
+   back=[...back.slice(-4),page];
+ }else if(page&&jump&&page!==2&&page!==1&&!fromIndex){
    if(back.at(-1)===n)back.pop();
-   else if(Math.abs(n-page)>1||page===6)back=[...back.slice(-4),page];
+   else if(Math.abs(n-page)>1||page===masterPage)back=[...back.slice(-4),page];
  }else if(fromIndex||n===1||n===2)back=[];
  if(!jump&&n===back.at(-1))back.pop();
  fitter.disconnect();
+ const oldSlide=deck[page-1];
+ if(oldSlide?.kind==='detail'){
+   const key=$('.view-tabs [aria-pressed="true"]',root)?.dataset.drawing;
+   if(key)drawingChoices.set(page,key);
+ }
+ if(oldSlide?.kind==='photo'){
+   if($('[data-alt][aria-pressed="true"]',root))alternateScenes.add(page);
+   else alternateScenes.delete(page);
+ }
+ if(oldSlide?.kind==='before-after')comparisonPosition=Number($('#handle button',root)?.getAttribute('aria-valuenow')??49);
  const oldMovie=$('video',root);
  if(oldMovie){oldMovie.onended=oldMovie.onpause=oldMovie.onplay=oldMovie.onerror=null;oldMovie.pause();oldMovie.removeAttribute('src');oldMovie.load()}
  playingBeforeDialog=false;
  page=n;const s=deck[n-1],j=chapterOf(s),c=chapter[j];
+ if(s.node)selected=s.node;
+ else if(c&&nodeById[selected]?.l!==j)selected=c.featured[0];
  document.body.dataset.kind=s.kind;
  document.body.dataset.page=two(n);
  document.title=s.kind==='cover'?'弄堂硅巷，旧里新生 ｜ 江苏路街道城市更新设计':two(n)+'　'+s.title+' ｜ 弄堂硅巷';
@@ -394,6 +483,11 @@ function draw(n,{jump=false,fromIndex=false,replace=false}={}){
  root.innerHTML=`<section class="slide ${s.kind} ${last>n?'reverse':''}" aria-roledescription="幻灯片" aria-label="${two(n)} / ${count}　${s.title}" data-lane="${j}">${renderSlide(s,j,c)}</section>`;
  if(focused||fromIndex)root.focus({preventScroll:true});
  if(s.kind==='master')selectPin(selected);
+ if(s.kind==='detail'){
+   if(drawingChoices.has(n))pickDrawing(drawingChoices.get(n));
+   else balancePair();
+ }
+ if(s.kind==='photo'&&alternateScenes.has(n))alternatePhoto($('[data-alt]',root));
  if(s.kind==='before-after')comparisonInit();
  if(s.kind==='cover'){
    filmHold=false;reel(0,!reduce.matches&&!navigator.connection?.saveData&&!document.hidden);
@@ -406,26 +500,39 @@ function draw(n,{jump=false,fromIndex=false,replace=false}={}){
  const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,180));
  idle(()=>{if(page!==n||navigator.connection?.saveData)return;
    const next=deck[n];if(!next)return;
-   const urls=[...next.plates.map(x=>'drawings/'+x+'.webp'),...next.photos.slice(0,1).map(x=>fileImage(x))];
+   const urls=[...next.plates.slice(0,next.kind==='detail'?2:5).map(x=>'drawings/'+x+'.webp'),...next.photos.slice(0,1).map(x=>fileImage(x))];
+   if(next.kind==='detail'&&deck[n+1]?.kind==='photo')urls.push(fileImage(deck[n+1].photos[0]));
    for(const u of urls){const preload=new Image();preload.fetchPriority='low';preload.src=u}
  });
 }
 function backTo(){if(back.length)draw(back.pop());else if(page>1)draw(page-1)}
+/* Six keyboard-addressable groups with paired drawing pages */
 function describe(s){
- if(s.kind==='chapter')return s.title;
- if(s.kind==='photo'||s.kind==='photo-plan')return s.title.replace('　',' ');
- if(s.kind==='detail')return s.title.split('　')[0]+'图纸';
- return ({cover:'封面与短片',contents:'汇报目录',location:'江苏路街道区位','before-after':'街区更新前后',context:'江苏路与愚园路',master:'四巷与 33 个节点',compare:'四巷横剖面',credit:'设计与指导'})[s.kind]||s.title;
+ if(s.kind==='chapter')return s.title.split('　')[1];
+ if(s.node)return nodeById[s.node].t;
+ if(s.kind==='street')return s.mode==='plan'?'街道平面':'街道斜轴测';
+ if(s.kind==='cut')return '街道剖轴测';
+ if(s.kind==='study')return s.topic==='axes'?'两条街道':s.tag+' · '+({heritage:'里弄格局',care:'住宅改造',work:'沿街工坊',walk:'步行网络'})[s.topic];
+ return ({cover:'封面与短片',contents:'汇报目录',location:'江苏路街道区位',people:'居民与就业者','before-after':'街区更新前后',context:'校门与街角',master:'街区总平面',compare:'四巷横剖面',credit:'设计与指导'})[s.kind]||s.title;
 }
 function makeIndex(){
- $('#index-list').innerHTML=groups.map((g,j)=>{
-  const labels=deck.slice(g.a-1,g.b).map((s,k)=>{
-    const n=g.a+k;
-    return `<button data-select="${n}" aria-label="第 ${n} 页 ${s.title}"><span>${two(n)}</span><span>${describe(s)}</span></button>`
+ const row=(s,d=null)=>`<div class="outline-row">
+    <button data-select="${s.p}" aria-label="第 ${s.p} 页 ${s.title}"><span>${two(s.p)}</span><span>${describe(s)}</span></button>
+    ${d?`<button class="plan-page" data-select="${d.p}" aria-label="第 ${d.p} 页 ${nodeById[d.node].t} 图纸" title="${nodeById[d.node].t}图纸"><span>${two(d.p)}</span>${icon('grid')}</button>`:''}</div>`;
+ $('#index-list').innerHTML=groups.slice(0,5).map((g,j)=>{
+  const labels=deck.slice(g.a-1,g.b).filter(s=>!s.node||s.p===entryFor(s.node)).map(s=>{
+    const after=deck[s.p];
+    return row(s,s.node&&after?.node===s.node?after:null)
   }).join('');
-  const src=g.photo==='network'?'assets/network.webp':fileImage(g.photo,true);
-  return `<section data-lane="${j-1}" class="index-group"><button class="group-title" data-indexgoto="${g.a}" tabindex="-1"><img alt="" src="${src}" loading="lazy"><h3>${g.t}</h3></button><div>${labels}</div></section>`;
+  const tail=j===0?`<div class="tail-rows">${row(deck[count-2])}${row(deck[count-1])}</div>`:'';
+  const src=fileImage(g.photo,true);
+  return `<section data-lane="${j-1}" class="index-group"><button class="group-title" data-indexgoto="${g.a}" tabindex="-1"><img alt="" src="${src}" loading="lazy"><h3>${g.t}</h3></button><div class="index-rows">${labels}${tail}</div></section>`;
  }).join('');
+}
+function nextPoint(step){
+ const stops=deck.filter(s=>!s.node||entryFor(s.node)===s.p);
+ const hit=step>0?stops.find(s=>s.p>page):stops.slice().reverse().find(s=>s.p<page&&(!deck[page-1].node||s.node!==deck[page-1].node));
+ draw(hit?.p||(step>0?count:1));
 }
 function pointAt(n,scroll=true){
  if(n<1||n>count)return;
@@ -450,7 +557,27 @@ indexPanel.addEventListener('keydown',e=>{
  const k=e.key;
  if(k.toLowerCase()==='o'){e.preventDefault();indexPanel.close();return}
  if(k==='Enter'&&!e.target.closest('[data-select]'))return;
- const map={ArrowRight:1,ArrowLeft:-1,ArrowUp:-1,ArrowDown:1};
+ if(k.toLowerCase()==='t'){
+   const id=deck[pageIndex-1].node;
+   if(id){e.preventDefault();pointAt(pageIndex===entryFor(id)?detailFor(id):entryFor(id));}
+   return;
+ }
+ if(e.shiftKey&&k.startsWith('Arrow')){
+   const delta=['ArrowLeft','ArrowUp'].includes(k)?-1:1;
+   e.preventDefault();pointAt(groups[belongs(pageIndex)+delta]?.a||(delta>0?count:1));return;
+ }
+ if(k==='ArrowUp'||k==='ArrowDown'){
+   const sel=$('[data-select="'+pageIndex+'"]',indexPanel);
+   const same=$$('.outline-row',sel.closest('.index-group'));
+   const idx=same.indexOf(sel.closest('.outline-row'))+(k==='ArrowUp'?-1:1);
+   const near=same[idx];
+   if(near){
+    const target=sel.classList.contains('plan-page')&&$('.plan-page',near)||$('button',near);
+    e.preventDefault();pointAt(+target.dataset.select);return;
+   }
+   e.preventDefault();return;
+ }
+ const map={ArrowRight:1,ArrowLeft:-1};
  if(k in map){e.preventDefault();pointAt(Math.max(1,Math.min(count,pageIndex+map[k])));return}
  if(k==='Home'||k==='End'){e.preventDefault();pointAt(k==='Home'?1:count);return}
  if(k==='PageDown'||k==='PageUp'){
@@ -495,6 +622,7 @@ function actionClick(e){
  if(a.go){draw(a.go,{jump:true});return}
  if(a.select||a.indexgoto){draw(a.select||a.indexgoto,{fromIndex:true});return}
  if(a.pin&&!loupe.open){selectPin(a.pin);return}
+ if(a.drawing){pickDrawing(a.drawing);return}
  if(a.key){selectPin(a.key);return}
  if(a.maplane){selectPin(chapter[+a.maplane].featured[0]);return}
  if(a.film){toggleFilm();return}
@@ -519,7 +647,7 @@ function onKey(e){
  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||e.defaultPrevented||indexPanel.open||loupe.open)return;
  if(e.target.closest('input,textarea,select,[contenteditable=true]'))return;
  const k=e.key.toLowerCase();
- if(/^[0-9]$/.test(k)){e.preventDefault();numberBuffer=(numberBuffer+k).slice(-2);nudge('转到第 '+numberBuffer+' 页　↵');clearTimeout(numberTimer);numberTimer=setTimeout(numericJump,1200);return}
+ if(/^[0-9]$/.test(k)){e.preventDefault();numberBuffer=(numberBuffer+k).slice(-2);nudge('转到第 '+numberBuffer+' 页　↵');clearTimeout(numberTimer);numberTimer=setTimeout(numericJump,numberBuffer.length===2?250:1400);return}
  if(k==='enter'&&numberBuffer){e.preventDefault();numericJump();return}
  if(numberBuffer&&k!=='escape'){clearTimeout(numberTimer);numberBuffer='';$('#hint').hidden=true}
  if(k==='escape'){
@@ -537,17 +665,33 @@ function onKey(e){
  if(step){
    e.preventDefault();if(e.repeat&&performance.now()-inactive<190)return;inactive=performance.now();
    if(e.shiftKey&&k.startsWith('arrow'))draw(groups[belongs(page)+step]?.a||(step===1?count:1));
+   else if(k==='arrowup'||k==='arrowdown')nextPoint(step);
    else draw(page+step);return
  }
- if(['o','f','b','home','end','m','v','+','=','z','?','/'].includes(k))e.preventDefault();else return;
+ if(['o','f','b','home','end','m','v','+','=','z','?','/','t','[',']'].includes(k))e.preventDefault();else return;
  if(k==='o'||k==='?'||k==='/')overview();
  if(k==='b')backTo();
  if(k==='f')fullscreen();
  if(k==='home')draw(1,{fromIndex:true});
  if(k==='end')draw(count,{fromIndex:true});
- if(k==='m')draw(6,{jump:true});
+ if(k==='m'){
+   if(page===masterPage&&back.length)backTo();else draw(masterPage,{jump:true});
+ }
+ if(k==='t'){
+   const id=deck[page-1].node;
+   if(id)draw(page===entryFor(id)?detailFor(id):entryFor(id));
+ }
+ if((k==='['||k===']')&&deck[page-1].kind==='detail'){
+   const buttons=$$('.view-tabs button',root);
+   if(buttons.length){
+     const i=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+     pickDrawing(buttons[(i+(k==='['?-1:1)+buttons.length)%buttons.length].dataset.drawing);
+   }
+ }
  if(k==='v'){if(page===1)toggleCover();else if($('#clip'))toggleFilm()}
- if(['+','=','z'].includes(k)){const b=$('[data-plate],[data-photo]',root);if(b)b.click()}
+ if(['+','=','z'].includes(k)){const active=$('.view-tabs button[aria-pressed="true"]',root);
+  const b=active&&!active.matches(':first-child')?$('.pair .plate:last-child [data-plate]',root):$('[data-plate],[data-photo]',root);
+  if(b)b.click()}
 }
 document.addEventListener('keydown',onKey);
 document.addEventListener('fullscreenchange',fullState);

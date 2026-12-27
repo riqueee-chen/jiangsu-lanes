@@ -17,13 +17,14 @@ function panel(id,caption=true){
 }
 function streetFigure(n) {
  const key=plateKey(n),q=plates[key];
- const pins=q.pins.map(({i,x,y})=>{
-    const h=n===34?q.h/q.w:427/960,t=((y-.5)*q.h/q.w/h+.5)*100;
-    const title=i+' '+nodeById[i].t;
-    return `<a class="street-pin" data-lane="${nodeById[i].l}" href="#node-${i}" aria-label="查看${title}" title="${title}" style="left:${x*100}%;top:${t}%"><span>${i}</span></a>`;
+ const pins=q.pins.map(pin=>{
+    const {i}=pin,x=pin.px??pin.x,y=pin.py??pin.y;
+    const h=q.plan?q.h/q.w:427/960,t=((y-.5)*q.h/q.w/h+.5)*100;
+    const title=mark(i)+' '+nodeById[i].t;
+    return `<a class="street-pin${q.nativeKey?' native-mark':''}" data-lane="${nodeById[i].l}" href="#node-${i}" aria-label="查看${title}" title="${title}" style="left:${x*100}%;top:${t}%"><span>${mark(i)}</span></a>`;
  }).join('');
  return `<figure class="drawing-plate">
-   <div class="street-viewport" style="aspect-ratio:${n===34?q.w+`/`+q.h:`960/427`}">
+   <div class="street-viewport" style="aspect-ratio:${q.plan?q.w+`/`+q.h:`960/427`}">
     <button class="plate-image" data-plate="${key}" type="button" aria-label="放大${q.t}">
      <img loading="lazy" decoding="async" width="${q.w}" height="${q.h}" alt="${q.t}" src="drawings/${key}-wide.webp" srcset="drawings/${key}-sm.webp 675w, drawings/${key}-wide.webp 1680w, drawings/${key}.webp ${q.w}w" sizes="(min-width: 1800px) 1710px, 95vw">
      <i>${icon('expand')}</i>
@@ -35,8 +36,14 @@ function streetFigure(n) {
 /* The bar measures against the full uncropped image. At high magnification a shorter round distance keeps all marks visible. */
 function drawRulers(){
  const map=$('#location-map');
+ const street=$('.street-viewport');
+ if(street&&street.offsetWidth){
+  const q=plates[$('.plate-image',street).dataset.plate];
+  layOutStreet(street,q,street.offsetWidth,q.plan?q.w/q.h:960/427);
+ }
  ruler($('#master-ruler'),map.clientWidth,'d06',125);
  $$('[data-ruler]').forEach(el=>{
+  if(!plates[el.dataset.ruler]?.m)return;
   const width=el.closest('figure').querySelector('img').getBoundingClientRect().width;
   ruler(el,width,el.dataset.ruler,Math.min(width*.26,117));
  });
@@ -147,7 +154,7 @@ $('#cover-open').addEventListener('touchend',e=>{
 },{passive:true});
 showCover(0);
 function markers(){
- return nodes.map(n=>`<button class="marker" type="button" data-lane="${n.l}" data-pin="${n.i}" style="left:${n.x*100}%;top:${n.y*100}%" title="${n.i} ${n.t}" aria-label="${n.i} ${n.t}" aria-pressed="${selected===n.i}"><span>${n.i}</span></button>`).join('');
+ return nodes.map(n=>`<button class="marker" type="button" data-lane="${n.l}" data-pin="${n.i}" style="left:${n.x*100}%;top:${n.y*100}%" title="${mark(n.i)} ${n.t}" aria-label="${mark(n.i)} ${n.t}" aria-pressed="${selected===n.i}"><span>${mark(n.i)}</span></button>`).join('');
 }
 $('.markers').innerHTML=markers();
 $('.map-labels').innerHTML=[['江苏路',34,10],['愚园路',89,36],['共学巷',87,19],['睦邻巷',13,81],['创智巷',35,87],['游艺巷',56,8]].map(([t,x,y],i)=>`<span data-lane="${i-2}" style="left:${x}%;top:${y}%">${t}</span>`).join('');
@@ -162,10 +169,10 @@ function selectPin(id){
  key.dataset.lane=n.l;
  if(key.dataset.group!==String(n.l)){
    key.dataset.group=n.l;
-   key.innerHTML=list.map(v=>`<button data-key="${v.i}" aria-pressed="false"><span>${v.i}</span>${v.t}</button>`).join('');
+   key.innerHTML=list.map(v=>`<button data-key="${v.i}" aria-pressed="false"><span>${mark(v.i)}</span>${v.t}</button>`).join('');
  }
  $$('button',key).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===id)));
- const dest=`<span><b>${id}</b>${n.t}</span><a href="#${feature?'node-'+id:c.slug}">${feature?'查看节点':'查看'+c.lane}</a>`;
+ const dest=`<span><b>${mark(id)}</b>${n.t}</span><a href="#${feature?'node-'+id:c.slug}">${feature?'查看节点':'查看'+c.lane}</a>`;
  $('#destination').dataset.lane=n.l;$('#destination').innerHTML=dest;
  $('#viewer-map-choice').dataset.lane=n.l;$('#viewer-map-choice').innerHTML=dest;
 }
@@ -173,12 +180,18 @@ selectPin(selected);
 $('#map-tabs').onclick=e=>{const b=e.target.closest('button');if(b)selectPin(chapter[+b.dataset.group].lead)};
 $('#map-key').onclick=e=>{const b=e.target.closest('[data-key]');if(b)selectPin(b.dataset.key)};
 $('.markers').onclick=e=>{const b=e.target.closest('[data-pin]');if(b)selectPin(b.dataset.pin)};
-const contexts=[
+const originalContexts=[
  {title:'街道区位',ids:[1],caption:'江苏路街道的设计范围约 1.50 平方公里，27 个地块的净面积合计 134.16 公顷。江苏路和愚园路穿过街区。'},
  {title:'更新前后',ids:[2,3],caption:'黑色标出本次更新涉及的建筑。改造保留成片里弄，沿街增设研发场所、便民店铺和照护设施。'},
  {title:'沿街节点',ids:[4,5],caption:'市三女中的门房设借阅窗和展示窗。愚园路街角的花池顺着路缘转弯，行人可从花池之间走向路口。'},
  {title:'四巷横剖面',ids:[30,31,32,33],caption:'在同一比例下比较四处街道。图中尺寸为剖切处两侧建筑首层外墙的间距。'}
 ];
+const contexts=SEQUENCE.filter(s=>['location','people','before-after','study','context','compare'].includes(s.kind)).map(s=>{
+ const old=originalContexts[['location','before-after','context','compare'].indexOf(s.kind)];
+ if(old)return {...old,page:s.p};
+ const caption=s.kind==='people'?s.notes.slice(1).join(''):s.copy;
+ return {title:s.tag||s.title,ids:s.plates.map(i=>+i.slice(1)),caption,page:s.p}
+});
 $('#context-nav').innerHTML=contexts.map((d,j)=>`<button data-context="${j}">${d.title}</button>`).join('');
 function contextTab(i){
  planTab=i;const q=contexts[i];
@@ -187,16 +200,17 @@ function contextTab(i){
  drawRulers();
 }
 $('#context-nav').onclick=e=>{const b=e.target.closest('button');if(b)contextTab(+b.dataset.context)};
-contextTab(1);
+contextTab(0);
 $('#lane-pickers').innerHTML=chapter.map((c,j)=>`<a href="#${c.slug}" data-lane="${j}"><i></i><b>${c.lane}</b><span>${c.author}</span></a>`).join('');
 function nodePart(id){
  const f=features[id],n=nodeById[id],c=chapter[n.l];
  return `<article id="node-${id}" class="node">
-   <div class="node-img">${photoButton(id)}</div>
+   <div class="node-img${photos[id]?'':' node-drawing'}">${photos[id]?photoButton(id):panel(f.plates[1])}</div>
    <div class="node-info">
-      <h4><span class="ink-num">${id}</span>${n.t}</h4>
+      <h4><span class="ink-num">${mark(id)}</span>${n.t}</h4>
       <span lang="en">${f.en}</span>
       <p>${f.copy}</p>
+      <a class="node-talk" href="index.html#node-${id}">汇报第 ${n.p} 页 ↗</a>
       <div class="node-tools">${f.plates.map(i=>plateButton(i,plates[plateKey(i)].t.replace(n.t,'').trim()||'平面')).join('')}
       ${f.extra?`<button class="plain text-btn" data-photo="${f.extra}">${icon('lens')}${photoName(f.extra)}</button>`:''}
       ${hasFilm(id)?`<a class="plain text-btn" href="#film-${id}">${icon('play')}空间短片</a>`:''}</div>
@@ -222,7 +236,7 @@ function showLane(i){
  core.dataset.lane=i;
  core.innerHTML=`<div class="lane-intro">
    <div><h3>${c.theme}</h3><span>${c.range}</span></div><p>${c.blurb}</p>
-   <div class="lane-shortcuts">${c.featured.map(k=>`<a href="#node-${k}"><b>${k}</b>${nodeById[k].t}</a>`).join('')}</div>
+   <div class="lane-shortcuts">${c.featured.map(k=>`<a href="#node-${k}"><b>${mark(k)}</b>${nodeById[k].t}</a>`).join('')}</div>
    </div>
    <div id="street-menu" class="context-nav" aria-label="街道图">${c.plan?'<button>街道平面</button>':''}<button>街道斜轴测</button><button>街道剖轴测</button></div>
    <div id="street-content"></div>
@@ -281,14 +295,15 @@ $$('button',playlist).forEach((b,j)=>b.onclick=()=>{filmAddress(j);setFilm(j,tru
 setFilm(0);
 new IntersectionObserver(entries=>{for(const e of entries)if(!e.isIntersecting&&!player.paused&&!document.fullscreenElement)player.pause()},{threshold:0}).observe(player);
 const categories=['街区与街道',...chapter.map(c=>c.lane),'全部图纸'];
-const lists=[[1,2,3,4,5,6],...chapter.map(c=>c.list),Object.keys(plates).map(k=>+k.slice(1))];
+const groupIds=[...new Set(SEQUENCE.filter(s=>!s.lane&&s.kind!=='compare').flatMap(s=>s.plates.map(k=>+k.slice(1))))];
+const lists=[groupIds,...chapter.map(c=>c.list),drawingOrder().map(k=>+k.slice(1))];
 $('#sheet-filter').innerHTML=categories.map((name,i)=>`<button data-list="${i}">${name}<sup>${lists[i].length}</sup></button>`).join('');
 function listPlates(i){
  filter=i;
  $$('#sheet-filter button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  $('#sheet-list').innerHTML=lists[i].map(k=>{
     const key=plateKey(k),p=plates[key];
-    return `<button class="sheet" data-plate="${key}"><div><img loading="lazy" decoding="async" src="drawings/${key}-sm.webp" alt="" width="${p.w}" height="${p.h}">${icon('expand')}</div><span><small>${two(k)}</small>${p.t}</span></button>`;
+    return `<button class="sheet" data-plate="${key}"><div><img loading="lazy" decoding="async" src="drawings/${key}-sm.webp" alt="" width="${p.w}" height="${p.h}">${icon('expand')}</div><span><small>${sheetNumber(key)}</small>${p.t}</span></button>`;
  }).join('');
 }
 $('#sheet-filter').onclick=e=>{const b=e.target.closest('button');if(b)listPlates(+b.dataset.list)};
@@ -299,7 +314,7 @@ function route(fromClick=false){
  let target=dest;
  const i=chapter.findIndex(c=>[c.slug,c.slug+'-plan',c.slug+'-axo',c.slug+'-cut'].includes(dest));
  if(dest==='context'){
-   contextTab(({3:0,4:1,5:2,36:3})[fromTalk]??1);target='context-nav';
+   contextTab(Math.max(0,contexts.findIndex(q=>q.page===fromTalk)));target='context-nav';
  }else if(i>=0){
    showLane(i);
    const c=chapter[i];
@@ -350,7 +365,7 @@ addEventListener('pageshow',()=>{scrollSpy();drawRulers()});
 scrollSpy();
 
 
-if(Number.isInteger(fromTalk)&&fromTalk>=1&&fromTalk<=37){
+if(Number.isInteger(fromTalk)&&fromTalk>=1&&fromTalk<=SEQUENCE.length){
  const jump=document.querySelector('#talk-open');jump.href='index.html#p-'+two(fromTalk);
  jump.textContent='返回汇报';
 }

@@ -731,3 +731,34 @@ html.menu-open #mast{visibility:hidden}
 @media(max-width:940px){#menu{display:none}}
 @media(max-width:600px){.mast-inner{gap:12px}#talk-open{font-size:14px}#mast .wordmark span{display:none}}
 @media(max-width:365px){#mast .wordmark{font-size:18px}#talk-open{font-size:13px}}
+/* Four walks. Keep the local print key legible at every image size. */
+#art{container-type:inline-size}
+.print-index{position:absolute;display:grid;place-items:center;pointer-events:none;transform:translate(-65%,-50%);width:1.82%;aspect-ratio:1;line-height:1;background:#9d4838;color:#fff;font-size:1.04cqw;font-family:Arial,sans-serif;font-weight:500;border-radius:50%}
+.street-viewport .street-pin{width:clamp(10px,1.96%,36px);font-size:clamp(7px,1.07cqw,19px)}
+.street-viewport .native-mark{color:white;background:#9d4838;transform:translate(-65%,-50%);width:max(10px,1.82%);font-size:max(6px,1.04cqw)}
+.street-pin:hover,.street-pin:focus-visible{z-index:2}
+.node-talk{display:inline-block;margin-bottom:1.25em;color:var(--shade);font-size:clamp(13px,1.1vw,18px)}
+.node-talk:hover{opacity:.62}
+.node-drawing .drawing-plate img{min-height:0;object-fit:contain;max-height:63vh}
+.node-tools{display:flex;flex-wrap:wrap;gap:.6em 1.1em;align-items:baseline}
+.node-tools .text-btn{white-space:normal;text-align:left;line-height:1.5}
+.node-info h4{line-height:1.35}
+.lane-shortcuts a b{min-width:1.3em}
+#context-nav{flex-wrap:wrap;gap:0 clamp(16px,2.5vw,45px)}
+.context .group-views[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#context .drawing-plate figcaption{flex-wrap:wrap}
+#context .drawing-plate [data-ruler]:empty{display:none}
+@media(min-width:951px){
+ .lane-intro{grid-template-columns:.9fr 1.08fr minmax(294px,1.09fr);gap:3.15vw}
+ .lane-shortcuts{width:100%;grid-template-columns:1fr 1fr;gap:0 .75vw}
+ .lane-shortcuts a{gap:.55em;font-size:clamp(14px,1.1vw,20px);min-height:2.2em}
+ .menu-lane>div{gap:1px min(1.6vw,29px)}
+ .menu-lane>div a{line-height:1.65}
+ #directory-lanes{gap:clamp(17px,3vh,35px)}
+}
+@media(max-width:760px){
+ #context-nav{justify-content:flex-start}
+ #context-nav button{min-height:2.65em}
+ .context .group-views[data-cols="3"]{grid-template-columns:1fr}
+ .street-viewport .street-pin::after{inset:-1px}
+}

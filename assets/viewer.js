@@ -17,7 +17,7 @@
    $('[data-action="in"]').disabled=zoom>=maxZoom-.001;
    $('[data-action="out"]').disabled=zoom<1.001;
    if(current==='d06')placePins(pinLayer,width,Math.min(28,width*.0335));
-   if(plates[current])ruler($('#viewer-ruler'),width,current,Math.min(170,canvas.clientWidth*(current==='d06'?.29:.44)));
+   if(plates[current]?.m)ruler($('#viewer-ruler'),width,current,Math.min(170,canvas.clientWidth*(current==='d06'?.29:.44)));
  }
  function fit(reset=true){
    if(!dlg.open)return;
@@ -43,17 +43,22 @@
    current=id;const serial=++token;
    const p=plates[id];const isMap=id==='d06';
    $('#viewer-name').textContent=p?.t||photoName(id);
-   $('#viewer-index').textContent=p?'图纸 '+id.slice(1):nodeById[id]?.i||'';
+   $('#viewer-index').textContent=p?'图纸 '+sheetNumber(id):nodeById[id]?mark(id):'';
    $('#viewer-index').hidden=!$('#viewer-index').textContent;
    $('#viewer-order').textContent=two(order.indexOf(id)+1)+' / '+two(order.length);
    $$('.pager button').forEach(b=>b.disabled=order.length<2);
-   $('#reader-extras').hidden=!p;
+   $('#reader-extras').hidden=!p||!p.m;
    $('#viewer-map-choice').hidden=!isMap;
    dlg.classList.toggle('reading-plate',!!p);
    dlg.classList.toggle('reading-map',isMap);
    delete pinLayer.dataset.mix;
    pinLayer.innerHTML=isMap?markers():'';
    pinLayer.hidden=!isMap;
+   $$('.print-index',art).forEach(el=>el.remove());
+   if(p?.nativeKey)for(const a of p.pins){
+     const m=document.createElement('span');m.className='print-index';
+     m.setAttribute('aria-hidden','true');m.style.left=a.px*100+'%';m.style.top=a.py*100+'%';m.textContent=mark(a.i);art.appendChild(m);
+   }
    if(isMap)selectPin(selected);
    image.alt=$('#viewer-name').textContent;
    status.textContent='';status.hidden=false;
