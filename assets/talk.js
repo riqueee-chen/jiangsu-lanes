@@ -646,7 +646,8 @@ function numericJump(){
 function onKey(e){
  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||e.defaultPrevented||indexPanel.open||loupe.open)return;
  if(e.target.closest('input,textarea,select,[contenteditable=true]'))return;
- const k=e.key.toLowerCase();
+ const k=({BracketLeft:'[',BracketRight:']'})[e.code]||
+  ({'【':'[','】':']','［':'[','］':']','「':'[','」':']'})[e.key]||e.key.toLowerCase();
  if(/^[0-9]$/.test(k)){e.preventDefault();numberBuffer=(numberBuffer+k).slice(-2);nudge('转到第 '+numberBuffer+' 页　↵');clearTimeout(numberTimer);numberTimer=setTimeout(numericJump,numberBuffer.length===2?250:1400);return}
  if(k==='enter'&&numberBuffer){e.preventDefault();numericJump();return}
  if(numberBuffer&&k!=='escape'){clearTimeout(numberTimer);numberBuffer='';$('#hint').hidden=true}
