@@ -2,6 +2,7 @@
 (()=>{
  const dlg=$('#viewer'),canvas=$('#canvas'),art=$('#art'),image=$('#art-img'),pinLayer=$('#art-pins'),status=$('#load-state');
  const pointers=new Map();
+ const talk=window.talkReader;
  let current='',order=[],baseX=1,baseY=1,zoom=1,tx=0,ty=0,start=null,maxZoom=8,moved=false,pointerAt=0,lastTouch=0,invoker=null,token=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const stepSize=1.42;
@@ -15,6 +16,7 @@
    $('.zoom-value').textContent=Math.round(zoom*100)+'%';
    $('[data-action="in"]').disabled=zoom>=maxZoom-.001;
    $('[data-action="out"]').disabled=zoom<1.001;
+   if(current==='d06')placePins(pinLayer,width,Math.min(28,width*.0335));
    if(plates[current])ruler($('#viewer-ruler'),width,current,Math.min(170,canvas.clientWidth*(current==='d06'?.29:.44)));
  }
  function fit(reset=true){
@@ -49,6 +51,7 @@
    $('#viewer-map-choice').hidden=!isMap;
    dlg.classList.toggle('reading-plate',!!p);
    dlg.classList.toggle('reading-map',isMap);
+   delete pinLayer.dataset.mix;
    pinLayer.innerHTML=isMap?markers():'';
    pinLayer.hidden=!isMap;
    if(isMap)selectPin(selected);
@@ -70,11 +73,11 @@
  function open(id,items,trigger){
    if(dlg.open)return;
    invoker=trigger;order=items;
-   player.pause();intro.pause();closeMenu();dlg.returnValue='';document.documentElement.classList.add('modal-open');
+   if(talk)talk.prepare();else{player.pause();intro.pause();closeMenu();}dlg.returnValue='';document.documentElement.classList.add('modal-open');
    dlg.showModal();
    show(id);
  }
- function moveBy(step){show(order[(order.indexOf(current)+step+order.length)%order.length]);}
+ function moveBy(step){if(order.length<2)return;show(order[(order.indexOf(current)+step+order.length)%order.length]);}
  function action(name){
    if(name==='close')dlg.close();
    if(name==='in')zoomAt(zoom*stepSize);
@@ -88,18 +91,18 @@
    const p=e.target.closest('[data-plate]'),ph=e.target.closest('[data-photo]');
    if(p){
      const key=p.dataset.plate;
-     const items=p.closest('#sheet-list')?lists[filter].map(plateKey):p.closest('.node')?features[p.closest('.node').id.slice(5)].plates.map(plateKey):p.closest('#lane-body')?chapter[lane].list.map(plateKey):p.closest('#context')?contexts[planTab].ids.map(plateKey):['d06','d01','d02','d03','d04','d05'];
+     const items=talk?talk.group(key):p.closest('#sheet-list')?lists[filter].map(plateKey):p.closest('.node')?features[p.closest('.node').id.slice(5)].plates.map(plateKey):p.closest('#lane-body')?chapter[lane].list.map(plateKey):p.closest('#context')?contexts[planTab].ids.map(plateKey):['d06','d01','d02','d03','d04','d05'];
      open(key,items,p);
    }else if(ph){
      if(ph.id==='cover-open'&&swiped)return;
      const key=ph.dataset.photo;
-     open(key,key==='roadmap'?['roadmap']:ph.id==='cover-open'?chapter.map(c=>c.lead):gallery,ph);
+     open(key,talk?talk.group(key):key==='roadmap'?['roadmap']:ph.id==='cover-open'?chapter.map(c=>c.lead):gallery,ph);
    }
  });
  dlg.addEventListener('close',()=>{
    document.documentElement.classList.remove('modal-open');pointers.clear();start=null;
    token++;art.style.visibility='hidden';image.removeAttribute('src');image.onload=null;image.onerror=null;
-   if(dlg.returnValue!=='navigate'&&invoker?.isConnected)invoker.focus({preventScroll:true});
+   if(dlg.returnValue!=='navigate'&&invoker?.isConnected){invoker.focus({preventScroll:true});if(talk)talk.resume()}
  });
  dlg.addEventListener('click',e=>{
    const b=e.target.closest('[data-action]');if(b)action(b.dataset.action);
@@ -109,6 +112,7 @@
  dlg.addEventListener('keydown',e=>{
    if(e.altKey||e.metaKey||e.ctrlKey)return;
    const k=e.key;
+   if(talk&&zoom>1.001&&(k==='ArrowLeft'||k==='ArrowRight')){e.preventDefault();tx+=k==='ArrowLeft'?90:-90;put();return}
    const name={'+':'in','=':'in','-':'out','0':'fit','ArrowLeft':'prev','ArrowRight':'next'}[k];
    if(name){e.preventDefault();if(e.shiftKey&&k.startsWith('Arrow')){tx+=k==='ArrowLeft'?85:-85;put()}else action(name)}
    if(k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();ty+=k==='ArrowUp'?85:-85;put();}

@@ -260,8 +260,8 @@ h4 {font-size:clamp(21px,1.62vw,29px)}
 @media(max-width:620px) {
  :root{--top:57px;--space:62px;--grid:5vw}
  .chapter{scroll-margin-top:10px}
- 
- 
+
+
  .section-no {font-size:14px}
  h3 {font-size:21px}
  h4 {font-size:20px}
@@ -724,3 +724,10 @@ noscript a{display:block;margin-top:var(--top);padding:1rem;font-size:18px}
 html.menu-open #mast{visibility:hidden}
 @media print{#mast,#directory,.cover-index,.watch,#intro-control,#overture{display:none!important}.cover{height:75vh}.screen:before,#screen-back{display:none}.screen{color:black;background:white}}
 
+
+#talk-open{margin-left:auto;font-size:clamp(15px,1.25vw,22px);white-space:nowrap}
+#talk-open:hover{opacity:.6}
+#menu{margin-right:0;margin-left:auto}
+@media(max-width:940px){#menu{display:none}}
+@media(max-width:600px){.mast-inner{gap:12px}#talk-open{font-size:14px}#mast .wordmark span{display:none}}
+@media(max-width:365px){#mast .wordmark{font-size:18px}#talk-open{font-size:13px}}
