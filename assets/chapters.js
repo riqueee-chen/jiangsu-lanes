@@ -37,15 +37,25 @@ const fileImage=(id,small=false)=>id==='roadmap'?'assets/roadmap.webp':`img/${id
 function ruler(el,width,id,limit=117){
  if(!el||!width)return;
  const p=plates[id],per=width/p.m;
- // Keep 0 and the physical length legible even on small portrait screens.
- // A change of interval changes line width by precisely the same factor.
- const ruleFont=window.talkReader?Math.max(11,Math.min(innerWidth*.01,innerHeight*.018,24)):13;
- const target=Math.max(Math.min(width*.57,6.9*ruleFont),limit);
+ // Measure the actual label in this caption. Portrait and projector views
+ // use different type sizes even if their narrower sides are identical.
+ if(!el.firstElementChild)el.innerHTML='<span class="measure"></span>';
+ const holder=el.firstElementChild;
+ const size=parseFloat(getComputedStyle(holder).fontSize)||13;
+ const target=Math.max(limit,Math.min(width*.68,size*9.25));
  const raw=target/per,base=10**Math.floor(Math.log10(raw));
  const m=Number(([10,5,4,2,1].find(n=>n*base<=raw+.00001)*base).toPrecision(5));
  const n=+(m*per).toFixed(4);
- const sparse=n<ruleFont*(3.55+String(m).length*1.24+String(m/2).length*.62);
- el.innerHTML=`<span class="measure" data-metres="${m}" aria-label="${p.axis} 比例尺 ${m} 米">${p.axis?`<small>${p.axis}</small>`:''}<span class="scale-rule" style="width:${n}px"><span>0</span><span${sparse?' hidden':''}>${m/2}</span><span>${m} m</span></span></span>`;
+ if(holder.dataset.metres!==String(m)||holder.dataset.drawing!==id){
+  holder.dataset.metres=m;
+  holder.dataset.drawing=id;
+  holder.setAttribute('aria-label',`${p.axis} 比例尺 ${m} 米`);
+  holder.innerHTML=`${p.axis?`<small>${p.axis}</small>`:''}<span class="scale-rule"><span>0</span><span>${m/2}</span><span>${m} m</span></span>`;
+ }
+ const rule=holder.lastElementChild;
+ rule.style.width=n+'px';
+ rule.children[1].hidden=n<size*(3.95+String(m).length*1.26+String(m/2).length*.64);
+
 }
 
 /* With the full neighbourhood visible use the spaced print labels.
