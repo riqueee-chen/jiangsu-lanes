@@ -112,6 +112,12 @@
  dlg.addEventListener('keydown',e=>{
    if(e.altKey||e.metaKey||e.ctrlKey)return;
    const k=e.key;
+   // Safari reserves Escape for leaving fullscreen. Z closes just the drawing.
+   if(k.toLowerCase()==='z'){
+    e.preventDefault();e.stopPropagation();
+    if(!e.repeat)dlg.close();
+    return;
+   }
    if(talk&&zoom>1.001&&(k==='ArrowLeft'||k==='ArrowRight')){e.preventDefault();tx+=k==='ArrowLeft'?90:-90;put();return}
    const name={'+':'in','=':'in','-':'out','0':'fit','ArrowLeft':'prev','ArrowRight':'next'}[k];
    if(name){e.preventDefault();if(e.shiftKey&&k.startsWith('Arrow')){tx+=k==='ArrowLeft'?85:-85;put()}else action(name)}

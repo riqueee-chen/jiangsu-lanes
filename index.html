@@ -20,7 +20,7 @@
   <script defer src="assets/chapters.js?v=f497e30b86"></script>
   <script defer src="assets/sequence.js?v=1f62c5185d"></script>
   <script defer src="assets/talk.js?v=b70a832fbc"></script>
-  <script defer src="assets/viewer.js?v=5499b83f4d"></script>
+  <script defer src="assets/viewer.js?v=eef938df12"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none">
@@ -70,14 +70,14 @@
  <div class="index-inner">
   <header><h2 id="index-title">汇报总览</h2><a class="go-browse" href="explore.html">自由浏览<svg class="icon"><use href="#page-open"/></svg></a><button id="hide-index" aria-label="关闭总览"><svg class="icon"><use href="#cross"/></svg></button></header>
   <div id="index-list"></div>
-  <footer><span class="index-hint">方向键选页　Enter 跳转　Esc 返回</span><a href="jiangsu-lanes.pdf" target="_blank" rel="noopener">放映稿 PDF <svg class="icon"><use href="#page-open"/></svg></a></footer>
+  <footer><span class="index-hint">方向键选页　Enter 跳转　O 返回</span><a href="jiangsu-lanes.pdf" target="_blank" rel="noopener">放映稿 PDF <svg class="icon"><use href="#page-open"/></svg></a></footer>
  </div>
 </dialog>
 <dialog id="viewer" aria-labelledby="viewer-name">
   <div class="viewer-shell">
     <div class="viewer-header">
       <span id="viewer-index" class="tabular"></span><h2 id="viewer-name"></h2>
-      <button class="icon-only" data-action="close" aria-label="关闭大图" autofocus><svg class="icon"><use href="#cross"/></svg></button>
+      <button class="icon-only" data-action="close" aria-label="关闭大图" aria-keyshortcuts="z Escape" title="关闭大图 (Z)" autofocus><svg class="icon"><use href="#cross"/></svg></button>
     </div>
     <div class="canvas" id="canvas" tabindex="0" role="region" aria-label="图纸，可拖动、滚轮或双指缩放">
       <div id="art"><img id="art-img" draggable="false" alt=""><div id="art-pins"></div></div>
@@ -92,7 +92,7 @@
         <span id="viewer-order"></span>
         <button class="icon-only" data-action="next" aria-label="下一张"><svg class="icon"><use href="#page-right"/></svg></button>
       </div>
-      <span class="gesture-hint">拖动平移　滚轮缩放　Esc 返回</span>
+      <span class="gesture-hint">拖动平移　滚轮缩放　Z 返回</span>
       <div class="magnify">
         <button class="icon-only" data-action="out" aria-label="缩小"><svg class="icon"><use href="#minus"/></svg></button>
         <button class="zoom-value" data-action="fit" aria-label="复位整图">100%</button>
