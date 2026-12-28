@@ -25,7 +25,7 @@ chapter.forEach((c,j)=>{
 for(const s of deck)if(s.topic)mainPage[s.topic]=s.p;
 const colour=['#866312','#9b4637','#345f82','#3e5944'];
 let page=0, selected='01', chosenGroup=-1, back=[], pendingTouch=null, mutedClickUntil=0, pageIndex=1;
-let introKey=0, lastCover=0, filmHold=false, playingBeforeDialog=false, inactive=0;
+let introKey=0, filmHold=false, playingBeforeDialog=false, inactive=0;
 let panelMode=0, numberBuffer='', numberTimer=0, idleTimer=0, hintTimer=0;
 const clipName=id=>movie.find(m=>m.lead===id);
 const routePage=hash=>{
@@ -56,7 +56,7 @@ function plate(id,label,extra=''){
  const q=plates[id],primary=id==='d06',street=!!q.pins;
  return `<figure class="plate ${extra}" data-picture="${id}">
   <div class="well"><div class="drawing">
-    <button class="zoomTarget drawButton" data-plate="${id}" aria-label="放大${q.t}"><img class="drawing-img" draggable="false" src="drawings/${id}.webp" width="${q.w}" height="${q.h}" alt="${q.t}">${icon('lens')}</button>
+    <button class="zoomTarget drawButton" data-plate="${id}" aria-label="放大${q.t}"><img class="drawing-img" draggable="false" src="${plateSrc(id)}" width="${q.w}" height="${q.h}" alt="${q.t}">${icon('lens')}</button>
     ${extra==='exploded'?q.levels.map(([y,text])=>`<span class="axon-level" style="bottom:${100-y}%;--chars:${text.length}">${text}</span>`).join(''):''}
     ${primary?'<div id="master-pins">'+markers()+'</div>':street?q.pins.map(p=>pinButton(p,q)).join(''):''}
   </div></div>
@@ -463,11 +463,15 @@ function updateMedia(){
 }
 function reel(i,play=true){
  const video=$('#opening');if(!video)return;
- introKey=i;lastCover=i;const m=movie[i];
+ introKey=i;const m=movie[i];
  video.poster='films/'+m.file+'.webp';video.src='films/'+m.file+'.mp4';
  video.muted=true;video.playsInline=true;
  video.onplay=video.onpause=updateMedia;
- video.onended=()=>{if(i===0&&!filmHold&&page===1&&document.visibilityState!=='hidden')reel(1);else updateMedia()};
+ video.onended=()=>{
+  if(video.isConnected&&page===1&&!filmHold&&!document.hidden&&!indexPanel.open&&!loupe.open){
+   reel((i+1)%movie.length);
+  }else updateMedia();
+ };
  video.onerror=()=>{video.removeAttribute('src');video.onerror=null;updateMedia()};
  if(play)video.play().catch(()=>updateMedia());updateMedia();
 }
@@ -562,7 +566,8 @@ function draw(n,{jump=false,fromIndex=false,replace=false}={}){
  if(s.kind==='photo'&&alternateScenes.has(n))alternatePhoto($('[data-alt]',root));
  if(s.kind==='before-after')comparisonInit();
  if(s.kind==='cover'){
-   filmHold=false;reel(0,!reduce.matches&&!navigator.connection?.saveData&&!document.hidden);
+   filmHold=reduce.matches||!!navigator.connection?.saveData;
+   reel(0,!filmHold&&!document.hidden);
  }
  $$('.well',root).forEach(el=>fitter.observe(el));fitDrawings();
  updateWhere();refreshLinks();setURL(n);
@@ -773,7 +778,13 @@ function onKey(e){
 document.addEventListener('keydown',onKey);
 document.addEventListener('fullscreenchange',fullState);
 document.addEventListener('webkitfullscreenchange',fullState);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)$('video',root)?.pause()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){$('video',root)?.pause();return}
+ const video=$('#opening');
+ if(page!==1||!video||filmHold||indexPanel.open||loupe.open||!video.getAttribute('src'))return;
+ if(video.ended)reel((introKey+1)%movie.length);
+ else if(video.paused)video.play().catch(()=>updateMedia());
+});
 document.addEventListener('pointermove',wake,{passive:true});
 document.addEventListener('pointerdown',wake,{passive:true});
 document.addEventListener('focusin',wake);

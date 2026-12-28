@@ -610,9 +610,9 @@ const SEQUENCE = [
   "kind": "detail",
   "title": "栖邻台　设计图纸",
   "plates": [
-   "d74",
-   "d72",
    "d71",
+   "d72",
+   "d74",
    "d73"
   ],
   "photos": [],

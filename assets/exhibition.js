@@ -305,7 +305,7 @@ function listPlates(i){
  $$('#sheet-filter button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  $('#sheet-list').innerHTML=lists[i].map(k=>{
     const key=plateKey(k),p=plates[key];
-    return `<button class="sheet" data-plate="${key}"><div><img loading="lazy" decoding="async" src="drawings/${key}-sm.webp" alt="" width="${p.w}" height="${p.h}">${icon('expand')}</div><span><small>${sheetNumber(key)}</small>${p.t}</span></button>`;
+    return `<button class="sheet" data-plate="${key}"><div><img loading="lazy" decoding="async" src="${plateSrc(key,'thumbnail')}" alt="" width="${p.w}" height="${p.h}">${icon('expand')}</div><span><small>${sheetNumber(key)}</small>${p.t}</span></button>`;
  }).join('');
 }
 $('#sheet-filter').onclick=e=>{const b=e.target.closest('button');if(b)listPlates(+b.dataset.list)};

@@ -35,4 +35,9 @@ function routeLinks(){
   ...chapter.map((c,i)=>link(c.lane,SEQUENCE.find(e=>e.kind==='chapter'&&e.lane===c.slug).p,routeRect(cols[i],468.29,358.93,132.33)))
  ].join('');
 }
-function plateSrc(key){return 'drawings/'+key+(plates[key].vector?'.svg':'.webp')}
+function plateSrc(key,variant){
+ const q=plates[key],thumb=variant==='thumbnail';
+ const revision=thumb?q.thumbnailRevision:q.revision;
+ const path='drawings/'+key+(thumb?'-sm.webp':q.vector?'.svg':'.webp');
+ return revision&&location.protocol!=='file:'?path+'?v='+revision:path;
+}
