@@ -11,8 +11,8 @@ function plateButton(id,label){
 function panel(id,caption=true){
  const c=plateKey(id),q=plates[c];
  return `<figure class="drawing-plate">
-   <button class="plate-image" data-plate="${c}" aria-label="放大${q.t}"><img loading="lazy" decoding="async" src="${plateSrc(c)}" width="${q.w}" height="${q.h}" alt="${q.t}"><i>${icon('expand')}</i></button>
-   <figcaption>${caption?`<span>${q.t}</span>`:''}<div data-ruler="${c}"></div></figcaption>
+   <button class="plate-image" data-plate="${c}" aria-label="放大${drawingName(c)}"><img loading="lazy" decoding="async" src="${plateSrc(c)}" width="${q.w}" height="${q.h}" alt="${drawingName(c)}">${formerDrawing(c)}<i>${icon('expand')}</i></button>
+   <figcaption>${caption?`<span>${q.t}</span>`:''}${formerKey(c)}<div data-ruler="${c}"></div></figcaption>
   </figure>`;
 }
 function streetFigure(n) {
@@ -305,7 +305,7 @@ function listPlates(i){
  $$('#sheet-filter button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  $('#sheet-list').innerHTML=lists[i].map(k=>{
     const key=plateKey(k),p=plates[key];
-    return `<button class="sheet" data-plate="${key}"><div><img loading="lazy" decoding="async" src="${plateSrc(key,'thumbnail')}" alt="" width="${p.w}" height="${p.h}">${icon('expand')}</div><span><small>${sheetNumber(key)}</small>${p.t}</span></button>`;
+    return `<button class="sheet" data-plate="${key}"><div><img loading="lazy" decoding="async" src="${plateSrc(key,'thumbnail')}" alt="" width="${p.w}" height="${p.h}">${formerDrawing(key)}${icon('expand')}</div><span><small>${sheetNumber(key)}</small>${p.t}</span>${formerKey(key)}</button>`;
  }).join('');
 }
 $('#sheet-filter').onclick=e=>{const b=e.target.closest('button');if(b)listPlates(+b.dataset.list)};

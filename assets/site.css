@@ -820,3 +820,32 @@ html.menu-open #mast{visibility:hidden}
  .node .node-info .node-tools{clear:both}
  .node .node-info p{line-height:1.68}
 }
+
+
+/* The white keyline follows only the painted part of each dash. */
+.former-drawing{
+ position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;
+ --ink-width:clamp(1.04px,.091vw,1.45px);--dash:5.4px 2.9px;
+}
+.former-drawing path{
+ vector-effect:non-scaling-stroke;stroke-linecap:butt;stroke-linejoin:round;
+ stroke-dasharray:var(--dash);stroke-width:var(--ink-width);fill:none;
+}
+.former-drawing .former-edge{stroke:white;stroke-width:calc(var(--ink-width) * 1.86)}
+.former-drawing .former-line{stroke:#cb2a32}
+.former-key{
+ display:inline-flex;gap:.5em;align-items:center;white-space:nowrap;letter-spacing:.012em;
+ color:#565b55;font-size:clamp(12px,1.05vw,20px);font-weight:400;line-height:1.35;
+}
+.former-key::before{
+ content:"";display:inline-block;width:2.4em;height:1.5px;
+ background:repeating-linear-gradient(to right,#cb2a32 0 .42em,transparent .42em .65em);
+}
+#art .former-drawing{
+ --ink-width:var(--view-ink,1.35px);--dash:var(--view-dash,6.5px 3.5px);
+}
+#reader-extras .former-key{margin-left:auto}
+@media(max-width:460px){#reader-extras .former-key{font-size:11px}}
+@media print{.former-drawing{--ink-width:.65pt;--dash:4pt 2.15pt}}
+.sheet .former-drawing{--ink-width:.96px;--dash:3.75px 2.1px}
+.sheet .former-key{font-size:clamp(11px,.9vw,17px);margin-top:-.4em}

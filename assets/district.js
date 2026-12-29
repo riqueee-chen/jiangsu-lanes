@@ -41,3 +41,19 @@ function plateSrc(key,variant){
  const path='drawings/'+key+(thumb?'-sm.webp':q.vector?'.svg':'.webp');
  return revision&&location.protocol!=='file:'?path+'?v='+revision:path;
 }
+
+
+// Each polyline is in the original web plate's pixel coordinates.
+const formerDescription='细红色虚线标注与现方案建筑相接或重合，或与广场等专门设计活动铺地相交的拆改原建筑完整外轮廓。';
+function formerDrawing(key){
+ const p=plates[key];
+ if(!p?.former)return '';
+ return `<svg aria-hidden="true" class="former-drawing" viewBox="0 0 ${p.w} ${p.h}" preserveAspectRatio="xMidYMid meet" fill="none"><path class="former-edge" d="${p.former}"/><path class="former-line" d="${p.former}"/></svg>`;
+}
+function formerKey(key){
+ return plates[key]?.former?`<span class="former-key" title="${formerDescription}">拆改原建筑外轮廓</span>`:'';
+}
+function drawingName(key){
+ const p=plates[key];
+ return p.t+(p.former?'。'+formerDescription:'');
+}

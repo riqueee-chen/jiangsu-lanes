@@ -56,11 +56,11 @@ function plate(id,label,extra=''){
  const q=plates[id],primary=id==='d06',street=!!q.pins;
  return `<figure class="plate ${extra}" data-picture="${id}">
   <div class="well"><div class="drawing">
-    <button class="zoomTarget drawButton" data-plate="${id}" aria-label="放大${q.t}"><img class="drawing-img" draggable="false" src="${plateSrc(id)}" width="${q.w}" height="${q.h}" alt="${q.t}">${icon('lens')}</button>
+    <button class="zoomTarget drawButton" data-plate="${id}" aria-label="放大${drawingName(id)}"><img class="drawing-img" draggable="false" src="${plateSrc(id)}" width="${q.w}" height="${q.h}" alt="${drawingName(id)}">${formerDrawing(id)}${icon('lens')}</button>
     ${extra==='exploded'?q.levels.map(([y,text])=>`<span class="axon-level" style="bottom:${100-y}%;--chars:${text.length}">${text}</span>`).join(''):''}
     ${primary?'<div id="master-pins">'+markers()+'</div>':street?q.pins.map(p=>pinButton(p,q)).join(''):''}
   </div></div>
-  <figcaption><span>${label===undefined?q.t:label}</span>${q.m?'<div data-ruler="'+id+'"></div>':''}</figcaption>
+  <figcaption><span>${label===undefined?q.t:label}${formerKey(id)}</span>${q.m?'<div data-ruler="'+id+'"></div>':''}</figcaption>
  </figure>`
 }
 function pinButton(pin,q){
@@ -108,7 +108,7 @@ function fitDrawings(){
   const ratio=fig.classList.contains('lane-strip')&&!q.plan?960/427:q.w/q.h;
   const width=Math.min(well.clientWidth,well.clientHeight*ratio);
   if(width<=0)continue;
-  art.style.width=width+'px';art.style.height=width/ratio+'px';
+  fig.style.setProperty('--actual-width',width+'px');art.style.width=width+'px';art.style.height=width/ratio+'px';
   art.style.setProperty('--pin',Math.min(38,Math.max(16,width*(id==='d25'||id==='d37'?.0188:.0227)))+'px');
   const bar=fig.querySelector('[data-ruler]');
   if(bar)ruler(bar,width,id,Math.min(Math.max(88,innerWidth*.089),width*.38,182));
@@ -357,6 +357,15 @@ function explodedSheet(s){
  </div>`;
 }
 function detail(s,c){
+ if(s.node==='19'){
+  const [plan,model,oblique]=s.plates;
+  return `<div class="page-stack detail-layout tech node-19 axon-sheet">
+   <div class="heading"><h2><b>${mark(s.node)}</b>${nodeById[s.node].t}</h2>${districtInset(s.node)}</div>
+   ${plate(plan,briefLabel(plan,s.node),'ortho-plan')}
+   ${plate(model,briefLabel(model,s.node),'ortho-cut')}
+   ${plate(oblique,plates[oblique].t,'pool-axon')}
+  </div>`;
+ }
  if(features[s.node].exploded)return explodedSheet(s);
  const id=s.node, name=nodeById[id].t;
  const controls=s.plates.length>2?`<div class="switch view-tabs" aria-label="右图">${s.plates.slice(1).map((k,i)=>`<button data-drawing="${k}" aria-pressed="${!i}">${tabLabel(k,id)}</button>`).join('')}</div>`:'';
@@ -440,7 +449,7 @@ function updateWhere(){
  document.body.classList.toggle('has-back',!!back.length);
  const slide=deck[page-1];
  const mainAxon=slide.kind==='detail'&&features[slide.node].exploded;
- const cue=mainAxon?('L　区位　　 '+(slide.plates.length>3?'[ ]　换图':'T　人视')+'　　 Z　放大爆炸图'):page===1?'← →　翻页　　 O　总览　　 F　全屏':slide.kind==='chapter'?'← →　逐页　　 ↑ ↓　跳过图纸页':slide.kind==='master'?'M　总平　　 B　返回':slide.kind==='route'?'Z　放大原图　　 B　返回':slide.node?(slide.kind==='detail'&&slide.plates.length>2?'L　区位　　 [ ]　换图　　 Z　放大':slide.node==='05'?'L　区位　　 ↑ ↓　切换节点　　 Z　放大':'L　区位　　 T　图纸与人视　　 Z　放大'):'';
+ const cue=slide.node==='19'&&slide.kind==='detail'?'L　区位　　 T　人视　　 Z　放大斜轴测':mainAxon?('L　区位　　 '+(slide.plates.length>3?'[ ]　换图':'T　人视')+'　　 Z　放大爆炸图'):page===1?'← →　翻页　　 O　总览　　 F　全屏':slide.kind==='chapter'?'← →　逐页　　 ↑ ↓　跳过图纸页':slide.kind==='master'?'M　总平　　 B　返回':slide.kind==='route'?'Z　放大原图　　 B　返回':slide.node?(slide.kind==='detail'&&slide.plates.length>2?'L　区位　　 [ ]　换图　　 Z　放大':slide.node==='05'?'L　区位　　 ↑ ↓　切换节点　　 Z　放大':'L　区位　　 T　图纸与人视　　 Z　放大'):'';
  $('#focus-tools').innerHTML=cue?`<span class="key-tip">${cue}</span>`:'';
 }
 function overviewLink(){
@@ -577,7 +586,7 @@ function draw(n,{jump=false,fromIndex=false,replace=false}={}){
  const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,180));
  idle(()=>{if(page!==n||navigator.connection?.saveData)return;
    const next=deck[n];if(!next)return;
-   const urls=[...next.plates.slice(0,next.kind==='detail'?2:5).map(plateSrc),...next.photos.slice(0,1).map(x=>fileImage(x))];
+   const urls=[...next.plates.slice(0,next.kind==='detail'&&next.node!=='19'?2:5).map(plateSrc),...next.photos.slice(0,1).map(x=>fileImage(x))];
    if(next.node&&!s.node)urls.push(districtFile);
    if(next.kind==='detail'&&deck[n+1]?.kind==='photo')urls.push(fileImage(deck[n+1].photos[0]));
    for(const u of urls){const preload=new Image();preload.fetchPriority='low';preload.src=u}
@@ -772,7 +781,7 @@ function onKey(e){
  }
  if(k==='v'){if(page===1)toggleCover();else if($('#clip'))toggleFilm()}
  if(['+','=','z'].includes(k)){const active=$('.view-tabs button[aria-pressed="true"]',root);
-  const b=$('.exploded [data-plate]',root)||(active&&!active.matches(':first-child')?$('.pair .plate:last-child [data-plate]',root):$('[data-plate],[data-photo]',root));
+  const b=$('.exploded [data-plate],.pool-axon [data-plate]',root)||(active&&!active.matches(':first-child')?$('.pair .plate:last-child [data-plate]',root):$('[data-plate],[data-photo]',root));
   if(b)b.click()}
 }
 document.addEventListener('keydown',onKey);

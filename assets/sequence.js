@@ -805,7 +805,8 @@ const SEQUENCE = [
   "title": "镜池书廊　设计图纸",
   "plates": [
    "d24",
-   "d139"
+   "d139",
+   "d148"
   ],
   "photos": [],
   "lane": "chuangzhi",

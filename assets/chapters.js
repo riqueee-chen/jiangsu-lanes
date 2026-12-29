@@ -159,6 +159,7 @@ const chapter=[
    100,
    24,
    139,
+   148,
    101,
    102,
    103,
@@ -428,7 +429,8 @@ const features={
   "copy": "书架和长桌沿庭院相邻的两边布置。从廊前走下台阶，就到树下的镜池边。",
   "plates": [
    24,
-   139
+   139,
+   148
   ]
  },
  "20": {
@@ -590,7 +592,7 @@ const mark=id=>nodeById[id]?.code||id;
 const gallery=chapter.flatMap(c=>[...(c.street?[c.street]:[]),...c.featured.flatMap(id=>[id,...(features[id].extra?[features[id].extra]:[])])]).filter(id=>photos[id]);
 const photoName=id=>nodeById[id]?.t||otherPhotos[id];
 const plateKey=n=>'d'+two(n);
-const fileImage=(id,small=false)=>id==='roadmap'?'assets/roadmap.webp':`img/${id}${small?'-sm':''}.webp`;
+const fileImage=(id,small=false)=>id==='roadmap'?'assets/roadmap.webp':`img/${id}${small?'-sm':''}.webp`+(id==='08'&&location.protocol!=='file:'?'?v='+(small?'c7a2bd738d':'d0ebe4932a'):'');
 function ruler(el,width,id,limit=117){
  if(!el||!width)return;
  const p=plates[id];

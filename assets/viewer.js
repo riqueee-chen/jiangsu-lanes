@@ -18,7 +18,13 @@
    const width=baseX*zoom,height=baseY*zoom;
    const maxX=Math.max(0,(width-canvas.clientWidth)/2),maxY=Math.max(0,(height-canvas.clientHeight)/2);
    tx=clamp(tx,-maxX,maxX);ty=clamp(ty,-maxY,maxY);
-   art.style.transform=`translate3d(${tx}px,${ty}px,0) translate(-50%,-50%) scale(${zoom})`;
+   if(plates[current]?.former){
+     const ink=Math.min(2.7,1.25+.32*Math.log2(zoom));
+     art.style.setProperty('--view-ink',ink+'px');
+     art.style.setProperty('--view-dash',5.4*ink+'px '+2.9*ink+'px');
+     art.style.width=width+'px';art.style.height=height+'px';
+   }
+   art.style.transform=`translate3d(${tx}px,${ty}px,0) translate(-50%,-50%) scale(${plates[current]?.former?1:zoom})`;
    pinLayer.style.setProperty('--reverse',Math.min(1,28/Math.min(28,baseX*.0335)/zoom));
    canvas.classList.toggle('draggable',zoom>1.001);
    if(districtId(current)){
@@ -59,6 +65,12 @@
    locationBar.hidden=!key;
    $('.gesture-hint',dlg).textContent=key?'← →　切换节点　　 L　返回':defaultHint;
    $$('.district-ink',art).forEach(el=>el.remove());
+   $$('.former-drawing',art).forEach(el=>el.remove());
+   $$('#reader-extras .former-key').forEach(el=>el.remove());
+   if(p?.former){
+     art.insertAdjacentHTML('beforeend',formerDrawing(id));
+     $('#reader-extras').insertAdjacentHTML('beforeend',formerKey(id));
+   }
    if(key){
      art.insertAdjacentHTML('beforeend',districtInk(key));
      $('#district-jump').innerHTML=talk?`<button data-go="${a.p}">查看节点 ↗</button>`:`<a href="#node-${key}">查看节点 ↗</a>`;
@@ -81,7 +93,7 @@
      m.setAttribute('aria-hidden','true');m.style.left=a.px*100+'%';m.style.top=a.py*100+'%';m.textContent=mark(a.i);art.appendChild(m);
    }
    if(isMap)selectPin(selected);
-   image.alt=$('#viewer-name').textContent+(key?'，江苏路街道图底。深红为'+districtPlan.items[key].kind:'');
+   image.alt=p?.former?drawingName(id):$('#viewer-name').textContent+(key?'，江苏路街道图底。深红为'+districtPlan.items[key].kind:'');
    status.textContent='';status.hidden=false;
    art.style.visibility='hidden';
    if(p)$('#viewer-ruler').innerHTML='';
