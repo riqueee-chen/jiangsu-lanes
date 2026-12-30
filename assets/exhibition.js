@@ -26,7 +26,7 @@ function streetFigure(n) {
  return `<figure class="drawing-plate">
    <div class="street-viewport" style="aspect-ratio:${q.plan?q.w+`/`+q.h:`960/427`}">
     <button class="plate-image" data-plate="${key}" type="button" aria-label="放大${q.t}">
-     <img loading="lazy" decoding="async" width="${q.w}" height="${q.h}" alt="${q.t}" src="drawings/${key}-wide.webp" srcset="drawings/${key}-sm.webp 675w, drawings/${key}-wide.webp 1680w, drawings/${key}.webp ${q.w}w" sizes="(min-width: 1800px) 1710px, 95vw">
+     <img loading="lazy" decoding="async" width="${q.w}" height="${q.h}" alt="${q.t}" src="${'drawings/'+key+'-wide.webp'+(q.wideRevision&&location.protocol!=='file:'?'?v='+q.wideRevision:'')}" srcset="${plateSrc(key,'thumbnail')} 675w, ${'drawings/'+key+'-wide.webp'+(q.wideRevision&&location.protocol!=='file:'?'?v='+q.wideRevision:'')} 1680w, ${plateSrc(key)} ${q.w}w" sizes="(min-width: 1800px) 1710px, 95vw">
      <i>${icon('expand')}</i>
     </button>${pins}
    </div>

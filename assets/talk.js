@@ -415,7 +415,7 @@ function credits(){
    <p>指导　张泽　孙彤宇　叶启明</p>
    <p>同济大学建筑与城市规划学院<br>2023 级城市设计专题</p>
    <small class="sources">人物　Teodor Javanaud Emdén / Skalgubbar、VizPeople<br>树木　Mikkel Eye / MEYE<br>模型与材质　Mint、Poly Haven、ambientCG</small>
-   <div class="end-actions"><a class="action go-browse" href="explore.html">自由浏览 ${icon('page-open')}</a><a class="action" href="jiangsu-lanes.pdf" target="_blank" rel="noopener">汇报 PDF ${icon('page-open')}</a></div>
+   <div class="end-actions"><a class="action go-browse" href="explore.html">自由浏览 ${icon('page-open')}</a><a class="action" href="jiangsu-lanes.pdf?v=7128ecff75" target="_blank" rel="noopener">汇报 PDF ${icon('page-open')}</a></div>
   </div></div>`
 }
 function renderSlide(s,j,c){
