@@ -368,7 +368,9 @@ const ATLAS = {
    "m": 2206.400699,
    "axis": "东西向",
    "w": 1850,
-   "h": 1046
+   "h": 1046,
+   "revision": "654b43cedf",
+   "thumbnailRevision": "ef0049d282"
   },
   "d03": {
    "t": "更新后的街区形态",
@@ -376,7 +378,9 @@ const ATLAS = {
    "m": 2206.400699,
    "axis": "东西向",
    "w": 1850,
-   "h": 1046
+   "h": 1046,
+   "revision": "570d4dfa6d",
+   "thumbnailRevision": "98053d0735"
   },
   "d04": {
    "t": "市三女中门房首层平面",

@@ -188,7 +188,7 @@ function beforeAfter(){
 function comparisonInit(){
  const art=$('.compare-figure .drawing'),base=$('.drawButton',art);
  base.setAttribute('aria-label','放大更新前后的街区图');
- art.insertAdjacentHTML('beforeend',`<img class="changed" alt="更新后的街区形态" src="drawings/d03.webp" draggable="false">
+ art.insertAdjacentHTML('beforeend',`<img class="changed" alt="更新后的街区形态" src="${plateSrc('d03')}" draggable="false">
   <span class="change-key ck-before">更新前</span><span class="change-key ck-after">更新后</span>
   <div id="handle"><button role="slider" aria-label="拖动比较更新前后" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48">${icon('split')}</button></div>`);
  const handle=$('#handle'),btn=$('button',handle);
@@ -415,7 +415,7 @@ function credits(){
    <p>指导　张泽　孙彤宇　叶启明</p>
    <p>同济大学建筑与城市规划学院<br>2023 级城市设计专题</p>
    <small class="sources">人物　Teodor Javanaud Emdén / Skalgubbar、VizPeople<br>树木　Mikkel Eye / MEYE<br>模型与材质　Mint、Poly Haven、ambientCG</small>
-   <div class="end-actions"><a class="action go-browse" href="explore.html">自由浏览 ${icon('page-open')}</a><a class="action" href="jiangsu-lanes.pdf?v=7128ecff75" target="_blank" rel="noopener">汇报 PDF ${icon('page-open')}</a></div>
+   <div class="end-actions"><a class="action go-browse" href="explore.html">自由浏览 ${icon('page-open')}</a><a class="action" href="jiangsu-lanes.pdf?v=97f5faf016" target="_blank" rel="noopener">汇报 PDF ${icon('page-open')}</a></div>
   </div></div>`
 }
 function renderSlide(s,j,c){
